@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Studio Déco 3D — Murs individuels, Meubles, Marbrages & Éclairage</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -72,6 +72,7 @@
 
     .tab-pane { display: none; }
     .tab-pane.active { display: block; }
+    @media (min-width: 821px) { .global-controls-pane { display: block !important; } }
 
     .card {
       background: #f8fafc;
@@ -272,168 +273,25 @@
     }
   }
   </script>
-  <script src="https://cdn.jsdelivr.net/npm/mqtt@5/dist/mqtt.min.js"></script>
-  <style>
-    .collab-bar {
-      position: absolute;
-      top: 14px;
-      right: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      width: 310px;
-      z-index: 12;
-    }
-    .collab-card {
-      background: rgba(255, 255, 255, 0.94);
-      backdrop-filter: blur(12px);
-      border: 1px solid rgba(15, 23, 42, 0.08);
-      border-radius: 14px;
-      padding: 11px 13px;
-      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.12);
-    }
-    .collab-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 8px;
-    }
-    .status-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 3px 9px;
-      border-radius: 999px;
-      background: #fef3c7;
-      color: #92400e;
-    }
-    .status-pill.online { background: #d1fae5; color: #065f46; }
-    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
-
-    .collab-row {
-      display: flex;
-      gap: 6px;
-      align-items: center;
-      margin-top: 6px;
-    }
-    .collab-input {
-      flex: 1;
-      min-width: 0;
-      font-family: inherit;
-      font-size: 11.5px;
-      font-weight: 600;
-      padding: 5px 8px;
-      border: 1px solid #cbd5e1;
-      border-radius: 7px;
-      background: #ffffff;
-      color: #0f172a;
-    }
-    .collab-btn {
-      appearance: none;
-      border: 1px solid #cbd5e1;
-      background: #ffffff;
-      color: #0f172a;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 5px 9px;
-      border-radius: 7px;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .collab-btn:hover { background: #f1f5f9; }
-    .collab-btn.primary { background: #0284c7; color: #ffffff; border-color: #0284c7; }
-    .collab-btn.primary:hover { background: #0369a1; }
-
-    .peers-list {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      margin-top: 8px;
-      max-height: 110px;
-      overflow-y: auto;
-    }
-    .peer-item {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 11px;
-      color: #334155;
-      background: #f8fafc;
-      padding: 4px 7px;
-      border-radius: 7px;
-      border: 1px solid #e2e8f0;
-    }
-    .peer-badge {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      flex-shrink: 0;
-    }
-    .peer-action {
-      margin-left: auto;
-      font-size: 10px;
-      color: #64748b;
-      max-width: 130px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .chat-box {
-      max-height: 140px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-      margin-top: 6px;
-      padding-right: 2px;
-    }
-    .chat-msg {
-      font-size: 11px;
-      line-height: 1.3;
-      padding: 5px 7px;
-      border-radius: 7px;
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-    }
-    .chat-msg.sys {
-      background: #f0f9ff;
-      border-color: #bae6fd;
-      color: #0369a1;
-      font-size: 10.5px;
-    }
-    .chat-author { font-weight: 700; margin-right: 4px; }
-
-    .toast {
-      position: absolute;
-      bottom: 48px;
-      right: 16px;
-      background: rgba(15, 23, 42, 0.88);
-      color: #ffffff;
-      font-size: 11.5px;
-      font-weight: 600;
-      padding: 7px 12px;
-      border-radius: 9px;
-      opacity: 0;
-      transform: translateY(6px);
-      transition: all 0.2s ease;
-      pointer-events: none;
-      z-index: 20;
-    }
-    .toast.show { opacity: 1; transform: translateY(0); }
-    @media (max-width: 760px) {
-      .panel { width: 270px; max-height: 54vh; }
-      .collab-bar { width: 230px; }
-    }
-  </style>
 </head>
 <body>
-    <div id="canvas-wrap">
+  <div id="canvas-wrap">
     <div id="labels-layer"></div>
-    <div class="collab-bar">
+
+    <!-- Mobile / Tablet Floating Top Bar -->
+    <div class="mobile-top-bar">
+      <div class="mobile-top-group">
+        <button id="mobile-collab-btn" class="mobile-chip">
+          <span id="mobile-status-dot" class="status-dot" style="color:#d97706;"></span>
+          <span id="mobile-peers-count">Équipe</span>
+        </button>
+        <button id="mobile-copy-btn" class="mobile-chip primary">Inviter</button>
+      </div>
+      <button id="mobile-cam-quick" class="mobile-chip">Cuisine</button>
+    </div>
+
+    <!-- Collaboration Card / Mobile Drawer -->
+    <div class="collab-bar" id="collab-bar">
       <div class="collab-card">
         <div class="collab-head">
           <span id="sync-status" class="status-pill"><span class="status-dot"></span><span>Connexion...</span></span>
@@ -441,12 +299,12 @@
         </div>
         <div class="collab-row">
           <input id="pseudo-input" class="collab-input" type="text" maxlength="20" placeholder="Votre prénom" title="Votre prénom visible par les autres" />
-          <input id="room-input" class="collab-input" type="text" maxlength="28" placeholder="Code session" title="Code de session partagée" style="max-width:110px;" />
+          <input id="room-input" class="collab-input" type="text" maxlength="28" placeholder="Code session" title="Code de session partagée" style="max-width:115px;" />
           <button id="btn-join-room" class="collab-btn" title="Rejoindre ou changer de session">OK</button>
         </div>
         <div class="collab-row" style="justify-content:space-between; margin-top:7px;">
           <span style="font-size:10.5px; font-weight:700; color:#64748b; text-transform:uppercase;">Connectés en direct</span>
-          <button id="btn-reset-room" class="collab-btn" style="font-size:10px; padding:2px 6px;" title="Réinitialiser la déco de cette session">Réinit.</button>
+          <button id="btn-reset-room" class="collab-btn" style="font-size:10px; padding:3px 7px;" title="Réinitialiser la déco de cette session">Réinit.</button>
         </div>
         <div id="peers-list" class="peers-list"></div>
       </div>
@@ -454,7 +312,7 @@
       <div class="collab-card">
         <div class="collab-head" style="margin-bottom:2px;">
           <span style="font-size:11px; font-weight:700; color:#334155;">Notes & Activité en direct</span>
-          <button id="btn-toggle-chat" class="collab-btn" style="font-size:10px; padding:2px 6px;">Réduire</button>
+          <button id="btn-toggle-chat" class="collab-btn" style="font-size:10px; padding:3px 7px;">Réduire</button>
         </div>
         <div id="chat-body">
           <div id="chat-box" class="chat-box"></div>
@@ -465,17 +323,31 @@
         </div>
       </div>
     </div>
+
     <div id="toast" class="toast"></div>
-    <div class="panel">
-      <div class="badge">Studio Déco 3D · Sur mesure</div>
-      <h1>Appartement T3-3171</h1>
-      <div class="subtitle">Cliquez sur un <strong>mur</strong> ou un <strong>meuble</strong> directement dans la 3D pour modifier sa couleur, texture ou marbrage.</div>
+
+    <div class="panel" id="studio-panel">
+      <div class="sheet-bar" id="sheet-bar">
+        <div class="sheet-grip"></div>
+        <div class="sheet-title-row">
+          <strong style="font-size:13px; color:#0f172a;">Studio Déco 3D · <span id="mobile-sel-summary">Cuisine</span></strong>
+          <button id="sheet-toggle-btn" class="sheet-toggle-btn">Ouvrir ▲</button>
+        </div>
+      </div>
+
+      <div class="desktop-header">
+        <div class="badge">Studio Déco 3D · Sur mesure</div>
+        <h1>Appartement T3-3171</h1>
+        <div class="subtitle">Cliquez sur un <strong>mur</strong> ou un <strong>meuble</strong> directement dans la 3D pour modifier sa couleur, texture ou marbrage.</div>
+      </div>
 
       <div class="tabs">
         <button class="tab-btn active" data-tab="walls">Murs</button>
         <button class="tab-btn" data-tab="furniture">Meubles</button>
         <button class="tab-btn" data-tab="lights">Ampoules</button>
+        <button class="tab-btn tab-vue" data-tab="view">Vue</button>
       </div>
+      <div class="sheet-body" id="sheet-body">
 
       <!-- TAB 1: INDIVIDUAL WALLS -->
       <div id="tab-walls" class="tab-pane active">
@@ -590,7 +462,8 @@
         </div>
       </div>
 
-      <!-- GLOBAL SCENE CONTROLS -->
+      <!-- GLOBAL SCENE CONTROLS (Always visible on desktop, 4th tab on mobile) -->
+      <div id="tab-view" class="tab-pane global-controls-pane">
       <div class="card">
         <div class="section-title"><span>Vue & Ambiance générale</span></div>
         <div class="btn-grid">
@@ -623,6 +496,8 @@
         </label>
 
         <button id="btn-export" class="primary">Télécharger le modèle 3D (.GLB)</button>
+      </div>
+      </div>
       </div>
     </div>
     <div class="hint">Cliquez un mur ou un meuble dans la 3D pour l'éditer directement · Clic droit : déplacer</div>
@@ -1346,7 +1221,7 @@
       }, 260);
     }
 
-    function selectWall(id, pulse = true) {
+    let selectWall = function(id, pulse = true) {
       selectedWallId = id;
       selectedRoomId = walls[id].room;
       setTab("walls");
@@ -1355,7 +1230,7 @@
       if (pulse) pulseMaterial(walls[id].mat);
     }
 
-    function selectFurniture(id, pulse = true) {
+    let selectFurniture = function(id, pulse = true) {
       selectedFurnId = id;
       setTab("furniture");
       syncFurnUI();
@@ -1474,7 +1349,7 @@
     });
     renderer.domElement.addEventListener("pointerup", (e) => {
       if (e.button !== 0) return;
-      if (Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y) > 5) return;
+      if (Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y) > 10) return;
       const rect = renderer.domElement.getBoundingClientRect();
       const ndc = new THREE.Vector2(
         ((e.clientX - rect.left) / rect.width) * 2 - 1,
@@ -1600,6 +1475,83 @@
 
     
     // =========================================================================
+    // MOBILE / TABLET BOTTOM SHEET, DRAWER & TOUCH OPTIMIZATIONS
+    // =========================================================================
+    const studioPanel = document.getElementById("studio-panel");
+    const sheetToggleBtn = document.getElementById("sheet-toggle-btn");
+    const sheetBar = document.getElementById("sheet-bar");
+    const mobileSelSummary = document.getElementById("mobile-sel-summary");
+    const collabBar = document.getElementById("collab-bar");
+    const mobileCollabBtn = document.getElementById("mobile-collab-btn");
+    const mobilePeersCount = document.getElementById("mobile-peers-count");
+    const mobileStatusDot = document.getElementById("mobile-status-dot");
+
+    function isMobileView() { return window.innerWidth <= 820; }
+    function setSheetCollapsed(collapsed) {
+      studioPanel.classList.toggle("collapsed", collapsed);
+      sheetToggleBtn.textContent = collapsed ? "Ouvrir ▲" : "Réduire ▼";
+    }
+    if (isMobileView()) setSheetCollapsed(true);
+
+    sheetBar.onclick = () => {
+      if (!isMobileView()) return;
+      setSheetCollapsed(!studioPanel.classList.contains("collapsed"));
+    };
+
+    // Opening any tab on mobile automatically expands the bottom sheet
+    for (const b of document.querySelectorAll(".tab-btn")) {
+      const origClick = b.onclick;
+      b.onclick = () => {
+        if (origClick) origClick();
+        if (isMobileView()) {
+          setSheetCollapsed(false);
+          collabBar.classList.remove("open");
+        }
+      };
+    }
+
+    mobileCollabBtn.onclick = () => {
+      collabBar.classList.toggle("open");
+      if (collabBar.classList.contains("open") && isMobileView()) setSheetCollapsed(true);
+    };
+
+    const quickCams = [
+      { name: "Cuisine", pos: [-2.3, 4.1, 4.9], target: [-5.4, 0.95, -0.1] },
+      { name: "SDB", pos: [2.7, 4.6, 5.6], target: [2.7, 0.9, 2.1] },
+      { name: "Global", pos: [1.5, 11.5, 11.8], target: [-0.2, 0.6, 0.4] },
+      { name: "Dessus", pos: [-0.2, 16.5, 0.65], target: [-0.2, 0.0, 0.6] }
+    ];
+    let quickCamIdx = 0;
+    document.getElementById("mobile-cam-quick").onclick = (e) => {
+      quickCamIdx = (quickCamIdx + 1) % quickCams.length;
+      const c = quickCams[quickCamIdx];
+      camera.position.set(...c.pos);
+      controls.target.set(...c.target);
+      controls.update();
+      e.target.textContent = quickCams[(quickCamIdx + 1) % quickCams.length].name;
+    };
+
+    // Configure touch gestures explicitly for OrbitControls
+    controls.touches = {
+      ONE: THREE.TOUCH.ROTATE,
+      TWO: THREE.TOUCH.DOLLY_PAN
+    };
+
+    // Update mobile summary when wall/furniture/room changes
+    const origSelectWall = selectWall;
+    selectWall = function(id, pulse = true) {
+      origSelectWall(id, pulse);
+      mobileSelSummary.textContent = walls[id].label;
+      if (isMobileView()) { setSheetCollapsed(false); collabBar.classList.remove("open"); }
+    };
+    const origSelectFurn = selectFurniture;
+    selectFurniture = function(id, pulse = true) {
+      origSelectFurn(id, pulse);
+      mobileSelSummary.textContent = furnitureGroups[id].label;
+      if (isMobileView()) { setSheetCollapsed(false); collabBar.classList.remove("open"); }
+    };
+
+    // =========================================================================
     // REAL-TIME MULTI-USER COLLABORATION (MQTT over WSS + Retained State + LWW)
     // =========================================================================
     const CLIENT_ID = "u_" + Math.random().toString(36).slice(2, 10);
@@ -1653,7 +1605,6 @@
       chatBoxEl.scrollTop = chatBoxEl.scrollHeight;
     }
 
-    // Track timestamps for conflict-free Last-Write-Wins (LWW) per wall, furniture & light
     const itemTs = { walls: {}, furn: {}, lights: {}, globals: 0 };
     const DEFAULT_SNAPSHOT = {
       walls: Object.fromEntries(WALLS_INIT.map(w => [w.id, { tex: w.tex, c1: w.c1, c2: w.c2, scale: w.scale }])),
@@ -1743,20 +1694,18 @@
       saveLocalCache();
     }
 
-    // Load local cache first for instant startup
     try {
       const cached = localStorage.getItem("studio3d_state_" + roomCode);
       if (cached) applyIncomingState(JSON.parse(cached), true);
     } catch {}
 
-    // MQTT Client with automatic failover between public WSS brokers
     const BROKERS = [
       "wss://broker.emqx.io:8084/mqtt",
       "wss://broker.hivemq.com:8884/mqtt"
     ];
     let brokerIdx = 0;
     let mqttClient = null;
-    const peers = new Map(); // clientId -> { name, color, focus, lastSeen }
+    const peers = new Map();
     let myCurrentFocus = "Cuisine";
 
     function topicBase() { return `antigravity-studio3d/t3-3171/${roomCode}`; }
@@ -1792,6 +1741,8 @@
         const count = 1 + [...peers.keys()].filter(k => k !== CLIENT_ID).length;
         syncStatusEl.className = "status-pill online";
         syncStatusEl.innerHTML = `<span class="status-dot"></span><span>En ligne · ${count} connecté${count > 1 ? "s" : ""}</span>`;
+        mobileStatusDot.style.color = "#059669";
+        mobilePeersCount.textContent = `Équipe (${count})`;
       }
     }
 
@@ -1817,32 +1768,17 @@
     const pendingDelta = { walls: {}, furn: {}, lights: {}, globals: null };
     function broadcastDelta(kind, id, data, labelMsg) {
       const ts = Date.now();
-      if (kind === "walls") {
-        itemTs.walls[id] = ts;
-        pendingDelta.walls[id] = { ...data, ts };
-      } else if (kind === "furn") {
-        itemTs.furn[id] = ts;
-        pendingDelta.furn[id] = { ...data, ts };
-      } else if (kind === "lights") {
-        itemTs.lights[id] = ts;
-        pendingDelta.lights[id] = { ...data, ts };
-      } else if (kind === "globals") {
-        itemTs.globals = ts;
-        pendingDelta.globals = { ...data, ts };
-      }
+      if (kind === "walls") { itemTs.walls[id] = ts; pendingDelta.walls[id] = { ...data, ts }; }
+      else if (kind === "furn") { itemTs.furn[id] = ts; pendingDelta.furn[id] = { ...data, ts }; }
+      else if (kind === "lights") { itemTs.lights[id] = ts; pendingDelta.lights[id] = { ...data, ts }; }
+      else if (kind === "globals") { itemTs.globals = ts; pendingDelta.globals = { ...data, ts }; }
       saveLocalCache();
       clearTimeout(deltaTimer);
       deltaTimer = setTimeout(() => {
         if (mqttClient && mqttClient.connected) {
           const payload = {
-            sender: CLIENT_ID,
-            author: myPseudo,
-            color: MY_COLOR,
-            label: labelMsg || "",
-            walls: pendingDelta.walls,
-            furn: pendingDelta.furn,
-            lights: pendingDelta.lights,
-            globals: pendingDelta.globals
+            sender: CLIENT_ID, author: myPseudo, color: MY_COLOR, label: labelMsg || "",
+            walls: pendingDelta.walls, furn: pendingDelta.furn, lights: pendingDelta.lights, globals: pendingDelta.globals
           };
           mqttClient.publish(`${topicBase()}/delta`, JSON.stringify(payload), { qos: 0 });
           scheduleRetainedSnapshot();
@@ -1865,12 +1801,7 @@
         clean: true,
         connectTimeout: 6000,
         reconnectPeriod: 4000,
-        will: {
-          topic: `${topicBase()}/presence/${CLIENT_ID}`,
-          payload: "",
-          retain: true,
-          qos: 0
-        }
+        will: { topic: `${topicBase()}/presence/${CLIENT_ID}`, payload: "", retain: true, qos: 0 }
       });
 
       mqttClient.on("connect", () => {
@@ -1878,17 +1809,16 @@
         mqttClient.subscribe([`${base}/state`, `${base}/delta`, `${base}/chat`, `${base}/presence/+`], { qos: 0 });
         publishPresence(true);
         renderPeers();
-        addChatEntry("", "", `Connecté à la session « ${roomCode} »`, true);
+        addChatEntry("", "", `Connecté à « ${roomCode} »`, true);
       });
 
       mqttClient.on("reconnect", () => {
         syncStatusEl.className = "status-pill";
         syncStatusEl.innerHTML = `<span class="status-dot"></span><span>Reconnexion...</span>`;
+        mobileStatusDot.style.color = "#d97706";
       });
 
-      mqttClient.on("error", () => {
-        brokerIdx++;
-      });
+      mqttClient.on("error", () => { brokerIdx++; });
 
       mqttClient.on("message", (topic, msgBuf) => {
         const raw = msgBuf.toString();
@@ -1896,14 +1826,8 @@
         if (topic.startsWith(`${base}/presence/`)) {
           const cid = topic.split("/").pop();
           if (cid === CLIENT_ID) return;
-          if (!raw) {
-            peers.delete(cid);
-          } else {
-            try {
-              const p = JSON.parse(raw);
-              peers.set(cid, { ...p, lastSeen: Date.now() });
-            } catch {}
-          }
+          if (!raw) peers.delete(cid);
+          else { try { peers.set(cid, { ...JSON.parse(raw), lastSeen: Date.now() }); } catch {} }
           renderPeers();
           return;
         }
@@ -1911,12 +1835,8 @@
         try {
           const data = JSON.parse(raw);
           if (topic === `${base}/state`) {
-            if (data.reset) {
-              applyIncomingState(data, true);
-              addChatEntry("", "", "Décoration réinitialisée.", true);
-            } else {
-              applyIncomingState(data, false);
-            }
+            if (data.reset) { applyIncomingState(data, true); addChatEntry("", "", "Décoration réinitialisée.", true); }
+            else applyIncomingState(data, false);
           } else if (topic === `${base}/delta`) {
             if (data.sender === CLIENT_ID) return;
             applyIncomingState(data, false);
@@ -1933,7 +1853,6 @@
     setInterval(() => { publishPresence(true); renderPeers(); }, 10000);
     window.addEventListener("beforeunload", () => publishPresence(false));
 
-    // Collaborator controls
     pseudoInput.onchange = () => {
       myPseudo = pseudoInput.value.trim() || "Invité";
       pseudoInput.value = myPseudo;
@@ -1942,16 +1861,18 @@
       renderPeers();
     };
 
-    document.getElementById("btn-copy-link").onclick = async () => {
+    async function copyInviteLink() {
       const shareUrl = new URL(window.location.href);
       shareUrl.searchParams.set("room", roomCode);
       try {
         await navigator.clipboard.writeText(shareUrl.toString());
-        showToast("Lien de session copié !");
+        showToast("Lien d'invitation copié !");
       } catch {
-        prompt("Copiez ce lien pour inviter d'autres personnes :", shareUrl.toString());
+        prompt("Copiez ce lien :", shareUrl.toString());
       }
-    };
+    }
+    document.getElementById("btn-copy-link").onclick = copyInviteLink;
+    document.getElementById("mobile-copy-btn").onclick = copyInviteLink;
 
     document.getElementById("btn-join-room").onclick = () => {
       const next = roomInput.value.trim().replace(/[^a-zA-Z0-9_-]/g, "");
@@ -1961,8 +1882,7 @@
       const newUrl = new URL(window.location.href);
       newUrl.searchParams.set("room", roomCode);
       window.history.replaceState({}, "", newUrl.toString());
-      peers.clear();
-      chatBoxEl.innerHTML = "";
+      peers.clear(); chatBoxEl.innerHTML = "";
       itemTs.walls = {}; itemTs.furn = {}; itemTs.lights = {}; itemTs.globals = 0;
       applyIncomingState(DEFAULT_SNAPSHOT, true);
       connectMqtt();
@@ -2004,23 +1924,19 @@
       }
     };
 
-    // Wrap local UI mutators so every edit broadcasts live!
     function emitWallEdit(id) {
       const w = walls[id];
-      myCurrentFocus = w.label;
-      publishPresence(true);
+      myCurrentFocus = w.label; publishPresence(true);
       broadcastDelta("walls", id, { tex: w.tex, c1: w.c1, c2: w.c2, scale: w.scale }, `mur ${w.label}`);
     }
     function emitFurnEdit(id) {
       const f = furnitureGroups[id];
-      myCurrentFocus = f.label;
-      publishPresence(true);
+      myCurrentFocus = f.label; publishPresence(true);
       broadcastDelta("furn", id, { tex: f.tex, c1: f.c1, c2: f.c2, scale: f.scale }, f.label);
     }
     function emitLightEdit(id) {
       const r = rooms[id];
-      myCurrentFocus = `Éclairage ${r.name}`;
-      publishPresence(true);
+      myCurrentFocus = `Éclairage ${r.name}`; publishPresence(true);
       broadcastDelta("lights", id, { kelvin: r.kelvin, power: r.power }, `ampoule ${r.name} (${r.kelvin}K)`);
     }
     function emitGlobalsEdit() {
@@ -2031,7 +1947,6 @@
       });
     }
 
-    // Re-bind swatch clicks and inputs to include real-time broadcast
     for (const btn of wallSwatches.children) {
       const orig = btn.onclick;
       btn.onclick = () => { orig(); emitWallEdit(selectedWallId); };
@@ -2045,18 +1960,15 @@
     wallC2.oninput = () => { walls[selectedWallId].c2 = wallC2.value; applyWallAppearance(selectedWallId); emitWallEdit(selectedWallId); };
     wallScale.oninput = () => {
       const v = parseFloat(wallScale.value);
-      walls[selectedWallId].scale = v;
-      wallScaleVal.textContent = v.toFixed(1) + "×";
-      applyWallAppearance(selectedWallId);
-      emitWallEdit(selectedWallId);
+      walls[selectedWallId].scale = v; wallScaleVal.textContent = v.toFixed(1) + "×";
+      applyWallAppearance(selectedWallId); emitWallEdit(selectedWallId);
     };
     document.getElementById("btn-apply-room").onclick = () => {
       const src = walls[selectedWallId];
       for (const id of Object.keys(walls)) {
         if (walls[id].room === src.room && id !== selectedWallId) {
           walls[id].tex = src.tex; walls[id].c1 = src.c1; walls[id].c2 = src.c2; walls[id].scale = src.scale;
-          applyWallAppearance(id);
-          emitWallEdit(id);
+          applyWallAppearance(id); emitWallEdit(id);
         }
       }
     };
@@ -2066,10 +1978,8 @@
     furnC2.oninput = () => { furnitureGroups[selectedFurnId].c2 = furnC2.value; applyFurnitureAppearance(selectedFurnId); emitFurnEdit(selectedFurnId); };
     furnScale.oninput = () => {
       const v = parseFloat(furnScale.value);
-      furnitureGroups[selectedFurnId].scale = v;
-      furnScaleVal.textContent = v.toFixed(1) + "×";
-      applyFurnitureAppearance(selectedFurnId);
-      emitFurnEdit(selectedFurnId);
+      furnitureGroups[selectedFurnId].scale = v; furnScaleVal.textContent = v.toFixed(1) + "×";
+      applyFurnitureAppearance(selectedFurnId); emitFurnEdit(selectedFurnId);
     };
 
     kelvinSlider.oninput = () => {
@@ -2105,8 +2015,7 @@
     ambNightBtn.onclick = () => applyNightMode(true);
 
     document.getElementById("toggle-furniture").addEventListener("change", (e) => {
-      furnitureGroup.visible = e.target.checked;
-      emitGlobalsEdit();
+      furnitureGroup.visible = e.target.checked; emitGlobalsEdit();
     });
     document.getElementById("toggle-induction").addEventListener("change", (e) => {
       for (const m of inductionMeshes) m.material = e.target.checked ? inductionActiveMat : staticMaterials.induction_mark;
