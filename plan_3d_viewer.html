@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Plan 3D — Appartement T3-3171 (Sans meubles)</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #eef1f5; color: #1a202c; }
+    #canvas-wrap { position: relative; width: 100%; height: 100%; }
+    canvas { display: block; width: 100%; height: 100%; }
+
+    .panel {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      width: 300px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.10);
+      z-index: 10;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #0f766e;
+      background: #ccfbf1;
+      padding: 3px 8px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    h1 { font-size: 16px; font-weight: 700; color: #0f172a; margin-bottom: 4px; }
+    .subtitle { font-size: 12px; color: #475569; margin-bottom: 14px; line-height: 1.4; }
+
+    .section-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #64748b; margin: 12px 0 6px; }
+    .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    button {
+      appearance: none;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #1e293b;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    button:hover { background: #f8fafc; border-color: #94a3b8; }
+    button.active { background: #0f172a; color: #ffffff; border-color: #0f172a; }
+    button.primary {
+      width: 100%;
+      margin-top: 12px;
+      background: #0284c7;
+      color: #ffffff;
+      border-color: #0284c7;
+      padding: 9px 12px;
+    }
+    button.primary:hover { background: #0369a1; }
+
+    .control-row { margin-top: 10px; }
+    .control-row label { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; color: #334155; margin-bottom: 4px; }
+    input[type="range"] { width: 100%; accent-color: #0284c7; cursor: pointer; }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #334155;
+      cursor: pointer;
+    }
+    .toggle-row input { width: 15px; height: 15px; accent-color: #0284c7; cursor: pointer; }
+
+    .legend {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid #e2e8f0;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 11px;
+      color: #475569;
+    }
+    .legend-item { display: flex; align-items: center; gap: 7px; }
+    .swatch { width: 12px; height: 12px; border-radius: 3px; border: 1px solid rgba(0,0,0,0.18); flex-shrink: 0; }
+
+    #labels-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .room-label {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid rgba(15, 23, 42, 0.14);
+      border-radius: 8px;
+      padding: 3px 7px;
+      text-align: center;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+      white-space: nowrap;
+    }
+    .room-label.accent {
+      background: rgba(14, 116, 144, 0.92);
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.3);
+    }
+    .room-label .name { font-size: 11px; font-weight: 700; line-height: 1.15; }
+    .room-label .sub { font-size: 10px; opacity: 0.78; line-height: 1.15; }
+
+    .hint {
+      position: absolute;
+      bottom: 14px;
+      right: 16px;
+      background: rgba(15, 23, 42, 0.75);
+      color: #f8fafc;
+      font-size: 11px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      pointer-events: none;
+    }
+  </style>
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.186.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.186.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div id="canvas-wrap">
+    <div id="labels-layer"></div>
+    <div class="panel">
+      <div class="badge">Plan 3D · Sans meubles</div>
+      <h1>Appartement T3-3171</h1>
+      <div class="subtitle">68,12 m² habitables · Balcons 12,21 m²<br/>Murs porteurs, cloisons, mur partiel cuisine/salon et fenêtres</div>
+
+      <div class="section-title">Caméra</div>
+      <div class="btn-grid">
+        <button id="view-iso" class="active">Vue 3D</button>
+        <button id="view-top">Vue dessus</button>
+        <button id="view-kitchen">Cuisine / Salon</button>
+        <button id="view-night">Chambres / SDB</button>
+      </div>
+
+      <div class="control-row">
+        <label><span>Hauteur de coupe (murs)</span><span id="height-val">2.50 m</span></label>
+        <input id="height-slider" type="range" min="0.25" max="2.50" step="0.05" value="2.50" />
+      </div>
+
+      <label class="toggle-row">
+        <span>Étiquettes des pièces</span>
+        <input id="toggle-labels" type="checkbox" checked />
+      </label>
+      <label class="toggle-row">
+        <span>Surligner les fenêtres</span>
+        <input id="toggle-highlight-win" type="checkbox" />
+      </label>
+      <label class="toggle-row">
+        <span>Afficher les arêtes des murs</span>
+        <input id="toggle-edges" type="checkbox" checked />
+      </label>
+
+      <button id="btn-export" class="primary">Télécharger le fichier .GLB</button>
+
+      <div class="legend">
+        <div class="legend-item"><span class="swatch" style="background:#ebe9e3"></span>Murs porteurs / extérieurs (traits gras)</div>
+        <div class="legend-item"><span class="swatch" style="background:#f5f3ee"></span>Cloisons & mur partiel cuisine/salon</div>
+        <div class="legend-item"><span class="swatch" style="background:#8cc7e0"></span>Fenêtres (FA) & Portes-fenêtres (PF)</div>
+      </div>
+    </div>
+    <div class="hint">Clic gauche : orbiter · Clic droit : déplacer · Molette : zoomer</div>
+  </div>
+
+  <script type="module">
+    import * as THREE from "three";
+    import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+    import { GLTFExporter } from "three/addons/exporters/GLTFExporter.js";
+
+    const DATA = [{"name": "Sol_Sejour_Cuisine", "min": [-7.2541, -0.14, -1.6496], "max": [-1.3525, 0.0, 2.6332], "mat": "floor_wood"}, {"name": "Sol_Entree", "min": [-0.7889, -0.14, -3.791], "max": [1.1885, 0.0, -1.6496], "mat": "floor_wood"}, {"name": "Sol_Degagement_N", "min": [-1.3525, -0.14, -1.7213], "max": [4.293, 0.0, -0.6557], "mat": "floor_wood"}, {"name": "Sol_Degagement_E", "min": [3.1148, -0.14, -0.6557], "max": [4.3852, 0.0, 0.7992], "mat": "floor_wood"}, {"name": "Sol_Chambre_2", "min": [-1.1885, -0.14, -0.6148], "max": [1.2193, 0.0, 3.627], "mat": "floor_wood"}, {"name": "Sol_WC", "min": [1.2807, -0.14, -0.6148], "max": [3.0533, 0.0, 0.7992], "mat": "floor_tile"}, {"name": "Sol_SDB", "min": [1.2807, -0.14, 0.8607], "max": [4.0676, 0.0, 3.627], "mat": "floor_tile"}, {"name": "Sol_Chambre_1", "min": [4.1086, -0.14, -0.4303], "max": [7.2336, 0.0, 3.627], "mat": "floor_wood"}, {"name": "Sol_Balcon_Principal_O", "min": [-5.7787, -0.14, 2.8996], "max": [-1.3525, -0.02, 4.8975], "mat": "floor_balcony"}, {"name": "Sol_Balcon_Principal_E", "min": [-1.3525, -0.14, 3.8934], "max": [1.0041, -0.02, 4.8975], "mat": "floor_balcony"}, {"name": "Sol_Balcon_Ch1", "min": [4.1086, -0.14, 3.8934], "max": [7.5, -0.02, 4.8975], "mat": "floor_balcony"}, {"name": "Mur_Ouest_Haut", "min": [-7.5205, 0.0, -1.8135], "max": [-7.2541, 2.5, 0.5225], "mat": "ext_wall"}, {"name": "Fenetre_Ouest_Cuisine_allege", "min": [-7.5205, 0.0, 0.5225], "max": [-7.2541, 0.9, 1.4037], "mat": "ext_wall"}, {"name": "Fenetre_Ouest_Cuisine_linteau", "min": [-7.5205, 2.15, 0.5225], "max": [-7.2541, 2.5, 1.4037], "mat": "ext_wall"}, {"name": "Fenetre_Ouest_Cuisine_frame_bot", "min": [-7.4155, 0.9, 0.5225], "max": [-7.3591, 0.95, 1.4037], "mat": "frame"}, {"name": "Fenetre_Ouest_Cuisine_frame_top", "min": [-7.4155, 2.1, 0.5225], "max": [-7.3591, 2.15, 1.4037], "mat": "frame"}, {"name": "Fenetre_Ouest_Cuisine_frame_t", "min": [-7.4155, 0.9, 0.5225], "max": [-7.3591, 2.15, 0.5635], "mat": "frame"}, {"name": "Fenetre_Ouest_Cuisine_frame_b", "min": [-7.4155, 0.9, 1.3627], "max": [-7.3591, 2.15, 1.4037], "mat": "frame"}, {"name": "Fenetre_Ouest_Cuisine_glass", "min": [-7.3975, 0.95, 0.5635], "max": [-7.377, 2.1, 1.3627], "mat": "glass"}, {"name": "Mur_Ouest_Bas", "min": [-7.5205, 0.0, 1.4037], "max": [-7.2541, 2.5, 2.8996], "mat": "ext_wall"}, {"name": "Mur_Nord_Sejour", "min": [-7.2541, 0.0, -1.8135], "max": [-0.7889, 2.5, -1.6496], "mat": "ext_wall"}, {"name": "Mur_Sud_Sejour_Gauche", "min": [-7.2541, 0.0, 2.6332], "max": [-5.584, 2.5, 2.8996], "mat": "ext_wall"}, {"name": "PF_Sejour_Gauche_seuil", "min": [-5.584, 0.0, 2.6332], "max": [-4.6926, 0.03, 2.8996], "mat": "frame"}, {"name": "PF_Sejour_Gauche_linteau", "min": [-5.584, 2.15, 2.6332], "max": [-4.6926, 2.5, 2.8996], "mat": "ext_wall"}, {"name": "PF_Sejour_Gauche_frame_bot", "min": [-5.584, 0.03, 2.7382], "max": [-4.6926, 0.08, 2.7946], "mat": "frame"}, {"name": "PF_Sejour_Gauche_frame_top", "min": [-5.584, 2.1, 2.7382], "max": [-4.6926, 2.15, 2.7946], "mat": "frame"}, {"name": "PF_Sejour_Gauche_frame_l", "min": [-5.584, 0.03, 2.7382], "max": [-5.543, 2.15, 2.7946], "mat": "frame"}, {"name": "PF_Sejour_Gauche_frame_r", "min": [-4.7336, 0.03, 2.7382], "max": [-4.6926, 2.15, 2.7946], "mat": "frame"}, {"name": "PF_Sejour_Gauche_glass", "min": [-5.543, 0.08, 2.7561], "max": [-4.7336, 2.1, 2.7766], "mat": "glass"}, {"name": "Mur_Sud_Sejour_Milieu", "min": [-4.6926, 0.0, 2.6332], "max": [-4.3852, 2.5, 2.8996], "mat": "ext_wall"}, {"name": "PF_Sejour_Double_seuil", "min": [-4.3852, 0.0, 2.6332], "max": [-2.5922, 0.03, 2.8996], "mat": "frame"}, {"name": "PF_Sejour_Double_linteau", "min": [-4.3852, 2.15, 2.6332], "max": [-2.5922, 2.5, 2.8996], "mat": "ext_wall"}, {"name": "PF_Sejour_Double_frame_bot", "min": [-4.3852, 0.03, 2.7382], "max": [-2.5922, 0.08, 2.7946], "mat": "frame"}, {"name": "PF_Sejour_Double_frame_top", "min": [-4.3852, 2.1, 2.7382], "max": [-2.5922, 2.15, 2.7946], "mat": "frame"}, {"name": "PF_Sejour_Double_frame_l", "min": [-4.3852, 0.03, 2.7382], "max": [-4.3443, 2.15, 2.7946], "mat": "frame"}, {"name": "PF_Sejour_Double_frame_r", "min": [-2.6332, 0.03, 2.7382], "max": [-2.5922, 2.15, 2.7946], "mat": "frame"}, {"name": "PF_Sejour_Double_mullion", "min": [-3.5092, 0.03, 2.7382], "max": [-3.4682, 2.15, 2.7946], "mat": "frame"}, {"name": "PF_Sejour_Double_glass", "min": [-4.3443, 0.08, 2.7561], "max": [-2.6332, 2.1, 2.7766], "mat": "glass"}, {"name": "Mur_Sud_Sejour_Droite", "min": [-2.5922, 0.0, 2.6332], "max": [-1.3525, 2.5, 2.8996], "mat": "ext_wall"}, {"name": "Mur_Entree_Ouest", "min": [-0.9734, 0.0, -3.9652], "max": [-0.7889, 2.5, -1.8135], "mat": "ext_wall"}, {"name": "Mur_Entree_Nord_G", "min": [-0.7889, 0.0, -3.9652], "max": [-0.5123, 2.5, -3.791], "mat": "ext_wall"}, {"name": "Porte_Entree_linteau", "min": [-0.5123, 2.08, -3.9652], "max": [0.4508, 2.5, -3.791], "mat": "ext_wall"}, {"name": "Mur_Entree_Nord_D", "min": [0.4508, 0.0, -3.9652], "max": [1.4242, 2.5, -3.791], "mat": "ext_wall"}, {"name": "Mur_Entree_Est", "min": [1.1783, 0.0, -3.791], "max": [1.4242, 2.5, -1.7213], "mat": "ext_wall"}, {"name": "Mur_Entree_Gaine_Elec", "min": [0.5225, 0.0, -2.0492], "max": [1.1783, 2.5, -1.9672], "mat": "int_wall"}, {"name": "Mur_Entree_Gaine_Elec_G", "min": [0.5225, 0.0, -2.0492], "max": [0.584, 2.5, -1.7418], "mat": "int_wall"}, {"name": "Mur_Nord_Degagement", "min": [1.4242, 0.0, -1.9877], "max": [4.457, 2.5, -1.7213], "mat": "ext_wall"}, {"name": "Mur_Est_Degagement", "min": [4.293, 0.0, -1.7213], "max": [4.457, 2.5, -0.4303], "mat": "ext_wall"}, {"name": "Mur_Nord_Ch1", "min": [4.457, 0.0, -0.6045], "max": [7.5, 2.5, -0.4303], "mat": "ext_wall"}, {"name": "Mur_Est_Ch1_Haut", "min": [7.2336, 0.0, -0.4303], "max": [7.5, 2.5, -0.1844], "mat": "ext_wall"}, {"name": "Fenetre_Est_Ch1_allege", "min": [7.2336, 0.0, -0.1844], "max": [7.5, 0.9, 0.6967], "mat": "ext_wall"}, {"name": "Fenetre_Est_Ch1_linteau", "min": [7.2336, 2.15, -0.1844], "max": [7.5, 2.5, 0.6967], "mat": "ext_wall"}, {"name": "Fenetre_Est_Ch1_frame_bot", "min": [7.3386, 0.9, -0.1844], "max": [7.395, 0.95, 0.6967], "mat": "frame"}, {"name": "Fenetre_Est_Ch1_frame_top", "min": [7.3386, 2.1, -0.1844], "max": [7.395, 2.15, 0.6967], "mat": "frame"}, {"name": "Fenetre_Est_Ch1_frame_t", "min": [7.3386, 0.9, -0.1844], "max": [7.395, 2.15, -0.1434], "mat": "frame"}, {"name": "Fenetre_Est_Ch1_frame_b", "min": [7.3386, 0.9, 0.6557], "max": [7.395, 2.15, 0.6967], "mat": "frame"}, {"name": "Fenetre_Est_Ch1_glass", "min": [7.3566, 0.95, -0.1434], "max": [7.377, 2.1, 0.6557], "mat": "glass"}, {"name": "Mur_Est_Ch1_Bas", "min": [7.2336, 0.0, 0.6967], "max": [7.5, 2.5, 3.8934], "mat": "ext_wall"}, {"name": "Mur_Sud_Ch2_Gauche", "min": [-1.3525, 0.0, 3.627], "max": [-0.082, 2.5, 3.8934], "mat": "ext_wall"}, {"name": "PF_Chambre_2_seuil", "min": [-0.082, 0.0, 3.627], "max": [0.7992, 0.03, 3.8934], "mat": "frame"}, {"name": "PF_Chambre_2_linteau", "min": [-0.082, 2.15, 3.627], "max": [0.7992, 2.5, 3.8934], "mat": "ext_wall"}, {"name": "PF_Chambre_2_frame_bot", "min": [-0.082, 0.03, 3.7321], "max": [0.7992, 0.08, 3.7884], "mat": "frame"}, {"name": "PF_Chambre_2_frame_top", "min": [-0.082, 2.1, 3.7321], "max": [0.7992, 2.15, 3.7884], "mat": "frame"}, {"name": "PF_Chambre_2_frame_l", "min": [-0.082, 0.03, 3.7321], "max": [-0.041, 2.15, 3.7884], "mat": "frame"}, {"name": "PF_Chambre_2_frame_r", "min": [0.7582, 0.03, 3.7321], "max": [0.7992, 2.15, 3.7884], "mat": "frame"}, {"name": "PF_Chambre_2_glass", "min": [-0.041, 0.08, 3.75], "max": [0.7582, 2.1, 3.7705], "mat": "glass"}, {"name": "Mur_Sud_Ch2_SDB", "min": [0.7992, 0.0, 3.627], "max": [2.1209, 2.5, 3.8934], "mat": "ext_wall"}, {"name": "Fenetre_Sud_SDB_allege", "min": [2.1209, 0.0, 3.627], "max": [3.002, 0.9, 3.8934], "mat": "ext_wall"}, {"name": "Fenetre_Sud_SDB_linteau", "min": [2.1209, 2.15, 3.627], "max": [3.002, 2.5, 3.8934], "mat": "ext_wall"}, {"name": "Fenetre_Sud_SDB_frame_bot", "min": [2.1209, 0.9, 3.7321], "max": [3.002, 0.95, 3.7884], "mat": "frame"}, {"name": "Fenetre_Sud_SDB_frame_top", "min": [2.1209, 2.1, 3.7321], "max": [3.002, 2.15, 3.7884], "mat": "frame"}, {"name": "Fenetre_Sud_SDB_frame_l", "min": [2.1209, 0.9, 3.7321], "max": [2.1619, 2.15, 3.7884], "mat": "frame"}, {"name": "Fenetre_Sud_SDB_frame_r", "min": [2.9611, 0.9, 3.7321], "max": [3.002, 2.15, 3.7884], "mat": "frame"}, {"name": "Fenetre_Sud_SDB_glass", "min": [2.1619, 0.95, 3.75], "max": [2.9611, 2.1, 3.7705], "mat": "glass"}, {"name": "Mur_Sud_SDB_Ch1", "min": [3.002, 0.0, 3.627], "max": [4.2828, 2.5, 3.8934], "mat": "ext_wall"}, {"name": "PF_Chambre_1_seuil", "min": [4.2828, 0.0, 3.627], "max": [5.2254, 0.03, 3.8934], "mat": "frame"}, {"name": "PF_Chambre_1_linteau", "min": [4.2828, 2.15, 3.627], "max": [5.2254, 2.5, 3.8934], "mat": "ext_wall"}, {"name": "PF_Chambre_1_frame_bot", "min": [4.2828, 0.03, 3.7321], "max": [5.2254, 0.08, 3.7884], "mat": "frame"}, {"name": "PF_Chambre_1_frame_top", "min": [4.2828, 2.1, 3.7321], "max": [5.2254, 2.15, 3.7884], "mat": "frame"}, {"name": "PF_Chambre_1_frame_l", "min": [4.2828, 0.03, 3.7321], "max": [4.3238, 2.15, 3.7884], "mat": "frame"}, {"name": "PF_Chambre_1_frame_r", "min": [5.1844, 0.03, 3.7321], "max": [5.2254, 2.15, 3.7884], "mat": "frame"}, {"name": "PF_Chambre_1_glass", "min": [4.3238, 0.08, 3.75], "max": [5.1844, 2.1, 3.7705], "mat": "glass"}, {"name": "Mur_Sud_Ch1_Droite", "min": [5.2254, 0.0, 3.627], "max": [7.2336, 2.5, 3.8934], "mat": "ext_wall"}, {"name": "Mur_Partiel_Cuisine_Salon", "min": [-4.1189, 0.0, -1.6496], "max": [-4.0574, 2.5, 0.2664], "mat": "int_wall"}, {"name": "Mur_Niche_Cuisine_Gauche", "min": [-4.7643, 0.0, -1.6496], "max": [-4.7029, 2.5, -1.0041], "mat": "int_wall"}, {"name": "Mur_Niche_Cuisine_Bas", "min": [-4.7029, 0.0, -1.0656], "max": [-4.1189, 2.5, -1.0041], "mat": "int_wall"}, {"name": "Mur_Sep_Sejour_Ch2_Haut", "min": [-1.3525, 0.0, -1.6496], "max": [-1.1885, 2.5, -1.5779], "mat": "int_wall"}, {"name": "Porte_Sejour_Entree_linteau", "min": [-1.3525, 2.08, -1.5779], "max": [-1.1885, 2.5, -0.3893], "mat": "int_wall"}, {"name": "Mur_Sep_Sejour_Ch2", "min": [-1.3525, 0.0, -0.3893], "max": [-1.1885, 2.5, 3.627], "mat": "int_wall"}, {"name": "Mur_Nord_Ch2_G", "min": [-1.1885, 0.0, -0.666], "max": [-0.9836, 2.5, -0.6045], "mat": "int_wall"}, {"name": "Porte_Chambre_2_linteau", "min": [-0.9836, 2.08, -0.666], "max": [-0.082, 2.5, -0.6045], "mat": "int_wall"}, {"name": "Mur_Nord_Ch2_D", "min": [-0.082, 0.0, -0.666], "max": [1.2807, 2.5, -0.6045], "mat": "int_wall"}, {"name": "Mur_Sep_Ch2_WC_SDB", "min": [1.2193, 0.0, -0.6045], "max": [1.2807, 2.5, 3.627], "mat": "int_wall"}, {"name": "Mur_Nord_WC", "min": [1.2807, 0.0, -0.666], "max": [3.1148, 2.5, -0.6045], "mat": "int_wall"}, {"name": "Mur_Gaine_WC_Haut", "min": [1.2807, 0.0, 0.0], "max": [1.6803, 2.5, 0.0615], "mat": "int_wall"}, {"name": "Mur_Gaine_WC_Est", "min": [1.6189, 0.0, 0.0615], "max": [1.6803, 2.5, 1.2705], "mat": "int_wall"}, {"name": "Mur_Gaine_WC_Bas", "min": [1.2807, 0.0, 1.2705], "max": [1.6803, 2.5, 1.332], "mat": "int_wall"}, {"name": "Mur_Sud_WC", "min": [1.6803, 0.0, 0.7992], "max": [3.1148, 2.5, 0.8607], "mat": "int_wall"}, {"name": "Colonne_WC", "min": [2.8381, 0.0, 0.666], "max": [3.1148, 2.5, 0.7992], "mat": "int_wall"}, {"name": "Porte_WC_linteau", "min": [3.0533, 2.08, -0.6045], "max": [3.1148, 2.5, 0.3279], "mat": "int_wall"}, {"name": "Mur_Est_WC_Bas", "min": [3.0533, 0.0, 0.3279], "max": [3.1148, 2.5, 0.7992], "mat": "int_wall"}, {"name": "Porte_SDB_linteau", "min": [3.1148, 2.08, 0.7992], "max": [3.8934, 2.5, 0.8607], "mat": "int_wall"}, {"name": "Mur_Nord_SDB_Droite", "min": [3.8934, 0.0, 0.7992], "max": [4.1086, 2.5, 0.8607], "mat": "int_wall"}, {"name": "Mur_SDB_PL_G_Haut", "min": [1.2807, 0.0, 3.0225], "max": [1.9672, 2.5, 3.0738], "mat": "int_wall"}, {"name": "Mur_SDB_PL_G_Droite", "min": [1.916, 0.0, 3.0738], "max": [1.9672, 2.5, 3.627], "mat": "int_wall"}, {"name": "Mur_SDB_PL_D_Haut", "min": [3.4221, 0.0, 2.623], "max": [4.0676, 2.5, 2.6742], "mat": "int_wall"}, {"name": "Mur_SDB_PL_D_Gauche", "min": [3.4221, 0.0, 2.6742], "max": [3.4734, 2.5, 3.627], "mat": "int_wall"}, {"name": "Mur_Ouest_Ch1_Haut", "min": [4.3852, 0.0, -0.4303], "max": [4.4467, 2.5, -0.2152], "mat": "int_wall"}, {"name": "Porte_Chambre_1_linteau", "min": [4.3852, 2.08, -0.2152], "max": [4.4467, 2.5, 0.6967], "mat": "int_wall"}, {"name": "Mur_Ouest_Ch1_Decroche_V", "min": [4.3852, 0.0, 0.6967], "max": [4.4467, 2.5, 0.8607], "mat": "int_wall"}, {"name": "Mur_Ouest_Ch1_Decroche_H", "min": [4.0676, 0.0, 0.7992], "max": [4.3852, 2.5, 0.8607], "mat": "int_wall"}, {"name": "Mur_Sep_SDB_Ch1", "min": [4.0676, 0.0, 0.8607], "max": [4.1189, 2.5, 3.627], "mat": "int_wall"}, {"name": "Poteau_Balcon_1_1", "min": [-5.7787, 0.0, 4.7541], "max": [-5.5943, 1.05, 4.8975], "mat": "ext_wall"}, {"name": "Poteau_Balcon_1_2", "min": [-4.6824, 0.0, 4.7541], "max": [-4.498, 1.05, 4.8975], "mat": "ext_wall"}, {"name": "Poteau_Balcon_1_3", "min": [-2.4795, 0.0, 4.7541], "max": [-2.2951, 1.05, 4.8975], "mat": "ext_wall"}, {"name": "Poteau_Balcon_1_4", "min": [-0.3381, 0.0, 4.7541], "max": [-0.1434, 1.05, 4.8975], "mat": "ext_wall"}, {"name": "Poteau_Balcon_1_5", "min": [0.8094, 0.0, 4.7541], "max": [1.0041, 1.05, 4.8975], "mat": "ext_wall"}, {"name": "GardeCorps_Balcon_1_Sud", "min": [-5.7787, 0.05, 4.7951], "max": [1.0041, 1.05, 4.8361], "mat": "glass"}, {"name": "GardeCorps_Balcon_1_Ouest", "min": [-5.7787, 0.05, 2.8996], "max": [-5.7377, 1.05, 4.8361], "mat": "glass"}, {"name": "GardeCorps_Balcon_1_Est", "min": [0.9631, 0.05, 3.8934], "max": [1.0041, 1.05, 4.8361], "mat": "glass"}, {"name": "MainCourante_Balcon_1_Sud", "min": [-5.7787, 1.05, 4.7848], "max": [1.0041, 1.08, 4.8463], "mat": "frame"}, {"name": "Poteau_Balcon_2_1", "min": [4.1086, 0.0, 4.7541], "max": [4.3033, 1.05, 4.8975], "mat": "ext_wall"}, {"name": "Poteau_Balcon_2_2", "min": [7.3053, 0.0, 4.7541], "max": [7.5, 1.05, 4.8975], "mat": "ext_wall"}, {"name": "GardeCorps_Balcon_2_Sud", "min": [4.1086, 0.05, 4.7951], "max": [7.5, 1.05, 4.8361], "mat": "glass"}, {"name": "GardeCorps_Balcon_2_Ouest", "min": [4.1086, 0.05, 3.8934], "max": [4.1496, 1.05, 4.8361], "mat": "glass"}, {"name": "GardeCorps_Balcon_2_Est", "min": [7.459, 0.05, 3.8934], "max": [7.5, 1.05, 4.8361], "mat": "glass"}, {"name": "MainCourante_Balcon_2_Sud", "min": [4.1086, 1.05, 4.7848], "max": [7.5, 1.08, 4.8463], "mat": "frame"}];
+    const LABELS = [{"text": "Cuisine", "sub": "S\u00e9paration partielle", "pos": [-5.943, 0.15, -0.512]}, {"text": "S\u00e9jour", "sub": "24,74 m\u00b2 (avec cuisine)", "pos": [-2.971, 0.15, 0.82]}, {"text": "Mur partiel", "sub": "Cuisine / Salon", "pos": [-4.088, 2.65, -0.461], "accent": true}, {"text": "Entr\u00e9e", "sub": "3,84 m\u00b2", "pos": [-0.051, 0.15, -2.613]}, {"text": "D\u00e9gagement", "sub": "7,62 m\u00b2", "pos": [2.971, 0.15, -1.178]}, {"text": "Chambre 2", "sub": "10,45 m\u00b2", "pos": [0.0, 0.15, 1.537]}, {"text": "WC", "sub": "2,12 m\u00b2", "pos": [2.305, 0.15, 0.102]}, {"text": "SDB", "sub": "6,38 m\u00b2", "pos": [2.715, 0.15, 2.1]}, {"text": "Chambre 1", "sub": "12,96 m\u00b2", "pos": [5.738, 0.15, 1.639]}, {"text": "Balcon", "sub": "9,65 m\u00b2", "pos": [-3.484, 0.15, 3.842]}, {"text": "Balcon", "sub": "2,56 m\u00b2", "pos": [5.789, 0.15, 4.355]}];
+
+    const wrap = document.getElementById("canvas-wrap");
+    const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.05;
+    wrap.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0xeef1f5);
+
+    const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 120);
+    camera.position.set(1.5, 11.5, 11.8);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.07;
+    controls.target.set(-0.2, 0.6, 0.4);
+    controls.maxPolarAngle = Math.PI * 0.49;
+
+    // Architectural lighting
+    scene.add(new THREE.AmbientLight(0xffffff, 0.55));
+    const hemi = new THREE.HemisphereLight(0xf8fafc, 0xcbd5e1, 0.65);
+    scene.add(hemi);
+
+    const sun = new THREE.DirectionalLight(0xfff7ed, 2.0);
+    sun.position.set(10, 16, 12);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(2048, 2048);
+    sun.shadow.camera.left = -12;
+    sun.shadow.camera.right = 12;
+    sun.shadow.camera.top = 10;
+    sun.shadow.camera.bottom = -10;
+    sun.shadow.camera.near = 1;
+    sun.shadow.camera.far = 45;
+    sun.shadow.bias = -0.0005;
+    scene.add(sun);
+
+    const fill = new THREE.DirectionalLight(0xe0f2fe, 0.55);
+    fill.position.set(-10, 8, -8);
+    scene.add(fill);
+
+    // Subtle ground grid
+    const grid = new THREE.GridHelper(28, 28, 0xcbd5e1, 0xe2e8f0);
+    grid.position.y = -0.145;
+    scene.add(grid);
+
+    const materials = {
+      ext_wall: new THREE.MeshStandardMaterial({ color: 0xebe9e3, roughness: 0.85, metalness: 0.0 }),
+      int_wall: new THREE.MeshStandardMaterial({ color: 0xf7f5f0, roughness: 0.85, metalness: 0.0 }),
+      frame: new THREE.MeshStandardMaterial({ color: 0x2b3038, roughness: 0.45, metalness: 0.35 }),
+      glass: new THREE.MeshStandardMaterial({ color: 0x7ec4e0, roughness: 0.1, metalness: 0.1, transparent: true, opacity: 0.38, side: THREE.DoubleSide }),
+      floor_wood: new THREE.MeshStandardMaterial({ color: 0xccb391, roughness: 0.72, metalness: 0.0 }),
+      floor_tile: new THREE.MeshStandardMaterial({ color: 0xd6d8d6, roughness: 0.5, metalness: 0.0 }),
+      floor_balcony: new THREE.MeshStandardMaterial({ color: 0xb5b5b0, roughness: 0.88, metalness: 0.0 })
+    };
+
+    const glassHighlightMat = new THREE.MeshStandardMaterial({
+      color: 0x06b6d4,
+      emissive: 0x0891b2,
+      emissiveIntensity: 0.45,
+      roughness: 0.15,
+      transparent: true,
+      opacity: 0.78,
+      side: THREE.DoubleSide
+    });
+
+    const rootGroup = new THREE.Group();
+    rootGroup.name = "Appartement_T3_3171";
+    scene.add(rootGroup);
+
+    const wallItems = [];
+    const windowGlassMeshes = [];
+    const edgeLines = [];
+    const edgeMat = new THREE.LineBasicMaterial({ color: 0x64748b, transparent: true, opacity: 0.45 });
+
+    for (const item of DATA) {
+      const [x0, y0, z0] = item.min;
+      const [x1, y1, z1] = item.max;
+      const dx = Math.max(0.005, x1 - x0);
+      const dy = Math.max(0.005, y1 - y0);
+      const dz = Math.max(0.005, z1 - z0);
+
+      const geom = new THREE.BoxGeometry(dx, dy, dz);
+      const mesh = new THREE.Mesh(geom, materials[item.mat]);
+      mesh.name = item.name;
+      mesh.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
+      mesh.castShadow = item.mat !== "glass";
+      mesh.receiveShadow = true;
+      rootGroup.add(mesh);
+
+      if (item.mat === "ext_wall" || item.mat === "int_wall") {
+        const edges = new THREE.LineSegments(new THREE.EdgesGeometry(geom), edgeMat);
+        mesh.add(edges);
+        edgeLines.push(edges);
+      }
+
+      if (item.mat === "glass" && !item.name.startsWith("GardeCorps")) {
+        windowGlassMeshes.push(mesh);
+      }
+
+      // Store vertical span for wall cutaway slider (anything above floor y >= 0)
+      if (y1 > 0.05 && !item.name.startsWith("Sol_")) {
+        wallItems.push({ mesh, y0, y1, dy });
+      }
+    }
+
+    // Cutaway slider
+    const slider = document.getElementById("height-slider");
+    const heightVal = document.getElementById("height-val");
+    slider.addEventListener("input", () => {
+      const maxH = parseFloat(slider.value);
+      heightVal.textContent = maxH.toFixed(2) + " m";
+      for (const w of wallItems) {
+        if (w.y0 >= maxH - 0.01) {
+          w.mesh.visible = false;
+        } else {
+          w.mesh.visible = true;
+          const clampedTop = Math.min(w.y1, maxH);
+          const newDy = Math.max(0.01, clampedTop - w.y0);
+          w.mesh.scale.y = newDy / w.dy;
+          w.mesh.position.y = w.y0 + newDy / 2;
+        }
+      }
+    });
+
+    // Toggles
+    const labelsLayer = document.getElementById("labels-layer");
+    const labelEls = LABELS.map((l) => {
+      const el = document.createElement("div");
+      el.className = "room-label" + (l.accent ? " accent" : "");
+      el.innerHTML = `<div class="name">${l.text}</div><div class="sub">${l.sub}</div>`;
+      labelsLayer.appendChild(el);
+      return { el, pos: new THREE.Vector3(...l.pos) };
+    });
+
+    const toggleLabels = document.getElementById("toggle-labels");
+    toggleLabels.addEventListener("change", () => {
+      labelsLayer.style.display = toggleLabels.checked ? "block" : "none";
+    });
+
+    const toggleHighlightWin = document.getElementById("toggle-highlight-win");
+    toggleHighlightWin.addEventListener("change", () => {
+      for (const m of windowGlassMeshes) {
+        m.material = toggleHighlightWin.checked ? glassHighlightMat : materials.glass;
+      }
+    });
+
+    const toggleEdges = document.getElementById("toggle-edges");
+    toggleEdges.addEventListener("change", () => {
+      for (const e of edgeLines) e.visible = toggleEdges.checked;
+    });
+
+    // Camera presets
+    const viewButtons = ["view-iso", "view-top", "view-kitchen", "view-night"];
+    function setPreset(id, camPos, target) {
+      for (const bid of viewButtons) {
+        document.getElementById(bid).classList.toggle("active", bid === id);
+      }
+      camera.position.set(...camPos);
+      controls.target.set(...target);
+      controls.update();
+    }
+
+    document.getElementById("view-iso").onclick = () => setPreset("view-iso", [1.5, 11.5, 11.8], [-0.2, 0.6, 0.4]);
+    document.getElementById("view-top").onclick = () => setPreset("view-top", [-0.2, 16.5, 0.65], [-0.2, 0.0, 0.6]);
+    document.getElementById("view-kitchen").onclick = () => setPreset("view-kitchen", [-3.8, 5.2, 5.8], [-4.1, 1.0, -0.3]);
+    document.getElementById("view-night").onclick = () => setPreset("view-night", [4.8, 7.2, 7.6], [2.6, 0.7, 1.5]);
+
+    // GLB export
+    document.getElementById("btn-export").onclick = () => {
+      const exporter = new GLTFExporter();
+      exporter.parse(
+        rootGroup,
+        (result) => {
+          const blob = new Blob([result], { type: "model/gltf-binary" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = "plan_3d_sans_meubles.glb";
+          a.click();
+          URL.revokeObjectURL(url);
+        },
+        (err) => console.error(err),
+        { binary: true }
+      );
+    };
+
+    function updateLabels() {
+      if (!toggleLabels.checked) return;
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      for (const item of labelEls) {
+        const p = item.pos.clone().project(camera);
+        if (p.z > 1) {
+          item.el.style.display = "none";
+        } else {
+          item.el.style.display = "block";
+          item.el.style.left = ((p.x * 0.5 + 0.5) * w) + "px";
+          item.el.style.top = ((-p.y * 0.5 + 0.5) * h) + "px";
+        }
+      }
+    }
+
+    const timer = new THREE.Timer();
+    timer.connect(document);
+
+    function animate() {
+      timer.update();
+      controls.update();
+      updateLabels();
+      renderer.render(scene, camera);
+    }
+    renderer.setAnimationLoop(animate);
+
+    window.addEventListener("resize", () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+  </script>
+</body>
+</html>
