@@ -98,7 +98,7 @@
 
     .tabs {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       gap: 4px;
       background: #e2e8f0;
       padding: 4px;
@@ -510,6 +510,115 @@
       }
       .toast.show { transform: translateX(-50%) translateY(0); }
     }
+
+    /* Decoration Catalog & Object Inspector */
+    .cat-filters {
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 6px;
+      scrollbar-width: none;
+    }
+    .cat-filters::-webkit-scrollbar { display: none; }
+    .cat-pill {
+      appearance: none;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #475569;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .cat-pill.active { background: #0f172a; color: #ffffff; border-color: #0f172a; }
+
+    .catalog-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px;
+      max-height: 215px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+    .catalog-item {
+      appearance: none;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+      padding: 6px 7px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      border-radius: 8px;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.12s ease;
+    }
+    .catalog-item:hover { border-color: #0284c7; background: #f0f9ff; }
+    .catalog-item .ci-top { display: flex; align-items: center; gap: 5px; width: 100%; font-size: 11px; font-weight: 700; color: #0f172a; }
+    .catalog-item .ci-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; border: 1px solid rgba(0,0,0,0.2); }
+    .catalog-item .ci-sub { font-size: 9.5px; color: #64748b; line-height: 1.2; }
+
+    .art-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+      margin-top: 6px;
+    }
+    .art-thumb {
+      width: 100%;
+      aspect-ratio: 3/4;
+      border-radius: 6px;
+      border: 2px solid transparent;
+      cursor: pointer;
+      overflow: hidden;
+      background: #e2e8f0;
+      padding: 0;
+    }
+    .art-thumb.active { border-color: #0284c7; box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.25); }
+    .art-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    .placed-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      max-height: 95px;
+      overflow-y: auto;
+      margin-top: 6px;
+    }
+    .placed-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 4px 7px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .placed-row.active { border-color: #0284c7; background: #e0f2fe; font-weight: 700; }
+
+    .move-active-btn {
+      background: #059669 !important;
+      color: #ffffff !important;
+      border-color: #059669 !important;
+    }
+    .danger-btn {
+      background: #fff1f2 !important;
+      color: #be123c !important;
+      border-color: #fda4af !important;
+    }
+    @media (max-width: 820px) {
+      .tabs { grid-template-columns: repeat(5, 1fr) !important; gap: 3px !important; }
+      .tab-btn { font-size: 10.5px !important; padding: 7px 2px !important; }
+      .catalog-grid { max-height: 170px; }
+    }
+
   </style>
   <script type="importmap">
   {
@@ -590,6 +699,7 @@
       <div class="tabs">
         <button class="tab-btn active" data-tab="walls">Murs</button>
         <button class="tab-btn" data-tab="furniture">Meubles</button>
+        <button class="tab-btn" data-tab="deco">Objets</button>
         <button class="tab-btn" data-tab="lights">Ampoules</button>
         <button class="tab-btn tab-vue" data-tab="view">Vue</button>
       </div>
@@ -679,6 +789,80 @@
         </div>
       </div>
 
+            <!-- TAB 3B: DECORATION CATALOG, MIRRORS & WALL ART -->
+      <div id="tab-deco" class="tab-pane">
+        <div class="card">
+          <div class="section-title">
+            <span>Ajouter un objet (Dossier Déco)</span>
+            <span id="placed-count" style="font-size:10px; color:#0284c7;">0 posé(s)</span>
+          </div>
+          <div class="cat-filters" id="deco-cat-filters">
+            <button class="cat-pill active" data-cat="all">Tout</button>
+            <button class="cat-pill" data-cat="assises">Assises &amp; Lits</button>
+            <button class="cat-pill" data-cat="meubles">TV, Buffets &amp; Tables</button>
+            <button class="cat-pill" data-cat="lampes">Luminaires</button>
+            <button class="cat-pill" data-cat="plantes">Plantes &amp; Tapis</button>
+            <button class="cat-pill" data-cat="miroirs">Miroirs</button>
+            <button class="cat-pill" data-cat="tableaux">Tableaux &amp; Images</button>
+          </div>
+          <div class="catalog-grid" id="deco-catalog-grid"></div>
+        </div>
+
+        <div class="card" id="deco-placed-card" style="display:none;">
+          <div class="section-title"><span>Objets dans l'appartement</span></div>
+          <div class="placed-list" id="deco-placed-list"></div>
+        </div>
+
+        <div class="card" id="deco-inspector" style="display:none;">
+          <div class="section-title">
+            <span id="deco-sel-title">Objet sélectionné</span>
+            <button id="btn-deco-snap" class="mini-btn" title="Plaquer contre le mur le plus proche">Coller au mur</button>
+          </div>
+
+          <div class="btn-grid">
+            <button id="btn-deco-move" class="action-btn">Déplacer en 3D</button>
+            <button id="btn-deco-dup" class="action-btn">Dupliquer</button>
+          </div>
+
+          <div class="color-row">
+            <div class="color-box">
+              <span>Couleur principale</span>
+              <input id="deco-c1" type="color" value="#c85a32" />
+            </div>
+            <div class="color-box">
+              <span>Couleur 2 / Cadre</span>
+              <input id="deco-c2" type="color" value="#1e293b" />
+            </div>
+          </div>
+
+          <div id="deco-art-box" style="display:none; margin-top:8px;">
+            <div class="section-title" style="margin-bottom:4px;">
+              <span>Sélection d'œuvres</span>
+              <label class="mini-btn" style="cursor:pointer;">
+                + Importer image
+                <input id="deco-img-upload" type="file" accept="image/*" style="display:none;" />
+              </label>
+            </div>
+            <div class="art-grid" id="deco-art-grid"></div>
+          </div>
+
+          <div class="control-row">
+            <label><span>Rotation</span><span id="deco-rot-val">0°</span></label>
+            <input id="deco-rot" type="range" min="0" max="360" step="5" value="0" />
+          </div>
+          <div class="control-row">
+            <label><span>Taille</span><span id="deco-scale-val">1.0×</span></label>
+            <input id="deco-scale" type="range" min="0.4" max="2.2" step="0.05" value="1.0" />
+          </div>
+          <div class="control-row">
+            <label><span>Hauteur (sol → mur)</span><span id="deco-y-val">0.00 m</span></label>
+            <input id="deco-y" type="range" min="0" max="2.10" step="0.02" value="0" />
+          </div>
+
+          <button id="btn-deco-delete" class="secondary danger-btn">Supprimer cet objet</button>
+        </div>
+      </div>
+
       <!-- TAB 3: BULB WARMTH PER ROOM -->
       <div id="tab-lights" class="tab-pane">
         <div class="card">
@@ -753,6 +937,7 @@
     import * as THREE from "three";
     import { OrbitControls } from "three/addons/controls/OrbitControls.js";
     import { GLTFExporter } from "three/addons/exporters/GLTFExporter.js";
+    import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 
     const DATA = [{"name": "Sol_Sejour_Cuisine", "min": [-7.2541, -0.14, -1.6496], "max": [-1.3525, 0.0, 2.6332], "mat": "floor_wood", "cat": "structure"}, {"name": "Sol_Entree", "min": [-0.7889, -0.14, -3.791], "max": [1.1885, 0.0, -1.6496], "mat": "floor_wood", "cat": "structure"}, {"name": "Sol_Degagement_N", "min": [-1.3525, -0.14, -1.7213], "max": [4.293, 0.0, -0.6557], "mat": "floor_wood", "cat": "structure"}, {"name": "Sol_Degagement_E", "min": [3.1148, -0.14, -0.6557], "max": [4.3852, 0.0, 0.7992], "mat": "floor_wood", "cat": "structure"}, {"name": "Sol_Chambre_2", "min": [-1.1885, -0.14, -0.6148], "max": [1.2193, 0.0, 3.627], "mat": "floor_wood", "cat": "structure"}, {"name": "Sol_WC", "min": [1.2807, -0.14, -0.6148], "max": [3.0533, 0.0, 0.7992], "mat": "floor_tile", "cat": "structure"}, {"name": "Sol_SDB", "min": [1.2807, -0.14, 0.8607], "max": [4.0676, 0.0, 3.627], "mat": "floor_tile", "cat": "structure"}, {"name": "Sol_Chambre_1", "min": [4.1086, -0.14, -0.4303], "max": [7.2336, 0.0, 3.627], "mat": "floor_wood", "cat": "structure"}, {"name": "Sol_Balcon_Principal_O", "min": [-5.7787, -0.14, 2.8996], "max": [-1.3525, -0.02, 4.8975], "mat": "floor_balcony", "cat": "structure"}, {"name": "Sol_Balcon_Principal_E", "min": [-1.3525, -0.14, 3.8934], "max": [1.0041, -0.02, 4.8975], "mat": "floor_balcony", "cat": "structure"}, {"name": "Sol_Balcon_Ch1", "min": [4.1086, -0.14, 3.8934], "max": [7.5, -0.02, 4.8975], "mat": "floor_balcony", "cat": "structure"}, {"name": "Mur_Ouest_Haut", "min": [-7.5205, 0.0, -1.8135], "max": [-7.2541, 2.5, 0.5225], "mat": "ext_wall", "cat": "structure"}, {"name": "Fenetre_Ouest_Cuisine_allege", "min": [-7.5205, 0.0, 0.5225], "max": [-7.2541, 0.9, 1.4037], "mat": "ext_wall", "cat": "structure"}, {"name": "Fenetre_Ouest_Cuisine_linteau", "min": [-7.5205, 2.15, 0.5225], "max": [-7.2541, 2.5, 1.4037], "mat": "ext_wall", "cat": "structure"}, {"name": "Fenetre_Ouest_Cuisine_frame_bot", "min": [-7.4155, 0.9, 0.5225], "max": [-7.3591, 0.95, 1.4037], "mat": "frame", "cat": "structure"}, {"name": "Fenetre_Ouest_Cuisine_frame_top", "min": [-7.4155, 2.1, 0.5225], "max": [-7.3591, 2.15, 1.4037], "mat": "frame", "cat": "structure"}, {"name": "Fenetre_Ouest_Cuisine_frame_t", "min": [-7.4155, 0.9, 0.5225], "max": [-7.3591, 2.15, 0.5635], "mat": "frame", "cat": "structure"}, {"name": "Fenetre_Ouest_Cuisine_frame_b", "min": [-7.4155, 0.9, 1.3627], "max": [-7.3591, 2.15, 1.4037], "mat": "frame", "cat": "structure"}, {"name": "Fenetre_Ouest_Cuisine_glass", "min": [-7.3975, 0.95, 0.5635], "max": [-7.377, 2.1, 1.3627], "mat": "glass", "cat": "structure"}, {"name": "Mur_Ouest_Bas", "min": [-7.5205, 0.0, 1.4037], "max": [-7.2541, 2.5, 2.8996], "mat": "ext_wall", "cat": "structure"}, {"name": "Mur_Nord_Sejour", "min": [-7.2541, 0.0, -1.8135], "max": [-0.7889, 2.5, -1.6496], "mat": "ext_wall", "cat": "structure"}, {"name": "Mur_Sud_Sejour_Gauche", "min": [-7.2541, 0.0, 2.6332], "max": [-5.584, 2.5, 2.8996], "mat": "ext_wall", "cat": "structure"}, {"name": "PF_Sejour_Gauche_seuil", "min": [-5.584, 0.0, 2.6332], "max": [-4.6926, 0.03, 2.8996], "mat": "frame", "cat": "structure"}, {"name": "PF_Sejour_Gauche_linteau", "min": [-5.584, 2.15, 2.6332], "max": [-4.6926, 2.5, 2.8996], "mat": "ext_wall", "cat": "structure"}, {"name": "PF_Sejour_Gauche_frame_bot", "min": [-5.584, 0.03, 2.7382], "max": [-4.6926, 0.08, 2.7946], "mat": "frame", "cat": "structure"}, {"name": "PF_Sejour_Gauche_frame_top", "min": [-5.584, 2.1, 2.7382], "max": [-4.6926, 2.15, 2.7946], "mat": "frame", "cat": "structure"}, {"name": "PF_Sejour_Gauche_frame_l", "min": [-5.584, 0.03, 2.7382], "max": [-5.543, 2.15, 2.7946], "mat": "frame", "cat": "structure"}, {"name": "PF_Sejour_Gauche_frame_r", "min": [-4.7336, 0.03, 2.7382], "max": [-4.6926, 2.15, 2.7946], "mat": "frame", "cat": "structure"}, {"name": "PF_Sejour_Gauche_glass", "min": [-5.543, 0.08, 2.7561], "max": [-4.7336, 2.1, 2.7766], "mat": "glass", "cat": "structure"}, {"name": "Mur_Sud_Sejour_Milieu", "min": [-4.6926, 0.0, 2.6332], "max": [-4.3852, 2.5, 2.8996], "mat": "ext_wall", "cat": "structure"}, {"name": "PF_Sejour_Double_seuil", "min": [-4.3852, 0.0, 2.6332], "max": [-2.5922, 0.03, 2.8996], "mat": "frame", "cat": "structure"}, {"name": "PF_Sejour_Double_linteau", "min": [-4.3852, 2.15, 2.6332], "max": [-2.5922, 2.5, 2.8996], "mat": "ext_wall", "cat": "structure"}, {"name": "PF_Sejour_Double_frame_bot", "min": [-4.3852, 0.03, 2.7382], "max": [-2.5922, 0.08, 2.7946], "mat": "frame", "cat": "structure"}, {"name": "PF_Sejour_Double_frame_top", "min": [-4.3852, 2.1, 2.7382], "max": [-2.5922, 2.15, 2.7946], "mat": "frame", "cat": "structure"}, {"name": "PF_Sejour_Double_frame_l", "min": [-4.3852, 0.03, 2.7382], "max": [-4.3443, 2.15, 2.7946], "mat": "frame", "cat": "structure"}, {"name": "PF_Sejour_Double_frame_r", "min": [-2.6332, 0.03, 2.7382], "max": [-2.5922, 2.15, 2.7946], "mat": "frame", "cat": "structure"}, {"name": "PF_Sejour_Double_mullion", "min": [-3.5092, 0.03, 2.7382], "max": [-3.4682, 2.15, 2.7946], "mat": "frame", "cat": "structure"}, {"name": "PF_Sejour_Double_glass", "min": [-4.3443, 0.08, 2.7561], "max": [-2.6332, 2.1, 2.7766], "mat": "glass", "cat": "structure"}, {"name": "Mur_Sud_Sejour_Droite", "min": [-2.5922, 0.0, 2.6332], "max": [-1.3525, 2.5, 2.8996], "mat": "ext_wall", "cat": "structure"}, {"name": "Mur_Entree_Ouest", "min": [-0.9734, 0.0, -3.9652], "max": [-0.7889, 2.5, -1.8135], "mat": "ext_wall", "cat": "structure"}, {"name": "Mur_Entree_Nord_G", "min": [-0.7889, 0.0, -3.9652], "max": [-0.5123, 2.5, -3.791], "mat": "ext_wall", "cat": "structure"}, {"name": "Porte_Entree_linteau", "min": [-0.5123, 2.08, -3.9652], "max": [0.4508, 2.5, -3.791], "mat": "ext_wall", "cat": "structure"}, {"name": "Mur_Entree_Nord_D", "min": [0.4508, 0.0, -3.9652], "max": [1.4242, 2.5, -3.791], "mat": "ext_wall", "cat": "structure"}, {"name": "Mur_Entree_Est", "min": [1.1783, 0.0, -3.791], "max": [1.4242, 2.5, -1.7213], "mat": "ext_wall", "cat": "structure"}, {"name": "Mur_Entree_Gaine_Elec", "min": [0.5225, 0.0, -2.0492], "max": [1.1783, 2.5, -1.9672], "mat": "int_wall", "cat": "structure"}, {"name": "Mur_Entree_Gaine_Elec_G", "min": [0.5225, 0.0, -2.0492], "max": [0.584, 2.5, -1.7418], "mat": "int_wall", "cat": "structure"}, {"name": "Mur_Nord_Degagement", "min": [1.4242, 0.0, -1.9877], "max": [4.457, 2.5, -1.7213], "mat": "ext_wall", "cat": "structure"}, {"name": "Mur_Est_Degagement", "min": [4.293, 0.0, -1.7213], "max": [4.457, 2.5, -0.4303], "mat": "ext_wall", "cat": "structure"}, {"name": "Mur_Nord_Ch1", "min": [4.457, 0.0, -0.6045], "max": [7.5, 2.5, -0.4303], "mat": "ext_wall", "cat": "structure"}, {"name": "Mur_Est_Ch1_Haut", "min": [7.2336, 0.0, -0.4303], "max": [7.5, 2.5, -0.1844], "mat": "ext_wall", "cat": "structure"}, {"name": "Fenetre_Est_Ch1_allege", "min": [7.2336, 0.0, -0.1844], "max": [7.5, 0.9, 0.6967], "mat": "ext_wall", "cat": "structure"}, {"name": "Fenetre_Est_Ch1_linteau", "min": [7.2336, 2.15, -0.1844], "max": [7.5, 2.5, 0.6967], "mat": "ext_wall", "cat": "structure"}, {"name": "Fenetre_Est_Ch1_frame_bot", "min": [7.3386, 0.9, -0.1844], "max": [7.395, 0.95, 0.6967], "mat": "frame", "cat": "structure"}, {"name": "Fenetre_Est_Ch1_frame_top", "min": [7.3386, 2.1, -0.1844], "max": [7.395, 2.15, 0.6967], "mat": "frame", "cat": "structure"}, {"name": "Fenetre_Est_Ch1_frame_t", "min": [7.3386, 0.9, -0.1844], "max": [7.395, 2.15, -0.1434], "mat": "frame", "cat": "structure"}, {"name": "Fenetre_Est_Ch1_frame_b", "min": [7.3386, 0.9, 0.6557], "max": [7.395, 2.15, 0.6967], "mat": "frame", "cat": "structure"}, {"name": "Fenetre_Est_Ch1_glass", "min": [7.3566, 0.95, -0.1434], "max": [7.377, 2.1, 0.6557], "mat": "glass", "cat": "structure"}, {"name": "Mur_Est_Ch1_Bas", "min": [7.2336, 0.0, 0.6967], "max": [7.5, 2.5, 3.8934], "mat": "ext_wall", "cat": "structure"}, {"name": "Mur_Sud_Ch2_Gauche", "min": [-1.3525, 0.0, 3.627], "max": [-0.082, 2.5, 3.8934], "mat": "ext_wall", "cat": "structure"}, {"name": "PF_Chambre_2_seuil", "min": [-0.082, 0.0, 3.627], "max": [0.7992, 0.03, 3.8934], "mat": "frame", "cat": "structure"}, {"name": "PF_Chambre_2_linteau", "min": [-0.082, 2.15, 3.627], "max": [0.7992, 2.5, 3.8934], "mat": "ext_wall", "cat": "structure"}, {"name": "PF_Chambre_2_frame_bot", "min": [-0.082, 0.03, 3.7321], "max": [0.7992, 0.08, 3.7884], "mat": "frame", "cat": "structure"}, {"name": "PF_Chambre_2_frame_top", "min": [-0.082, 2.1, 3.7321], "max": [0.7992, 2.15, 3.7884], "mat": "frame", "cat": "structure"}, {"name": "PF_Chambre_2_frame_l", "min": [-0.082, 0.03, 3.7321], "max": [-0.041, 2.15, 3.7884], "mat": "frame", "cat": "structure"}, {"name": "PF_Chambre_2_frame_r", "min": [0.7582, 0.03, 3.7321], "max": [0.7992, 2.15, 3.7884], "mat": "frame", "cat": "structure"}, {"name": "PF_Chambre_2_glass", "min": [-0.041, 0.08, 3.75], "max": [0.7582, 2.1, 3.7705], "mat": "glass", "cat": "structure"}, {"name": "Mur_Sud_Ch2_SDB", "min": [0.7992, 0.0, 3.627], "max": [2.1209, 2.5, 3.8934], "mat": "ext_wall", "cat": "structure"}, {"name": "Fenetre_Sud_SDB_allege", "min": [2.1209, 0.0, 3.627], "max": [3.002, 0.9, 3.8934], "mat": "ext_wall", "cat": "structure"}, {"name": "Fenetre_Sud_SDB_linteau", "min": [2.1209, 2.15, 3.627], "max": [3.002, 2.5, 3.8934], "mat": "ext_wall", "cat": "structure"}, {"name": "Fenetre_Sud_SDB_frame_bot", "min": [2.1209, 0.9, 3.7321], "max": [3.002, 0.95, 3.7884], "mat": "frame", "cat": "structure"}, {"name": "Fenetre_Sud_SDB_frame_top", "min": [2.1209, 2.1, 3.7321], "max": [3.002, 2.15, 3.7884], "mat": "frame", "cat": "structure"}, {"name": "Fenetre_Sud_SDB_frame_l", "min": [2.1209, 0.9, 3.7321], "max": [2.1619, 2.15, 3.7884], "mat": "frame", "cat": "structure"}, {"name": "Fenetre_Sud_SDB_frame_r", "min": [2.9611, 0.9, 3.7321], "max": [3.002, 2.15, 3.7884], "mat": "frame", "cat": "structure"}, {"name": "Fenetre_Sud_SDB_glass", "min": [2.1619, 0.95, 3.75], "max": [2.9611, 2.1, 3.7705], "mat": "glass", "cat": "structure"}, {"name": "Mur_Sud_SDB_Ch1", "min": [3.002, 0.0, 3.627], "max": [4.2828, 2.5, 3.8934], "mat": "ext_wall", "cat": "structure"}, {"name": "PF_Chambre_1_seuil", "min": [4.2828, 0.0, 3.627], "max": [5.2254, 0.03, 3.8934], "mat": "frame", "cat": "structure"}, {"name": "PF_Chambre_1_linteau", "min": [4.2828, 2.15, 3.627], "max": [5.2254, 2.5, 3.8934], "mat": "ext_wall", "cat": "structure"}, {"name": "PF_Chambre_1_frame_bot", "min": [4.2828, 0.03, 3.7321], "max": [5.2254, 0.08, 3.7884], "mat": "frame", "cat": "structure"}, {"name": "PF_Chambre_1_frame_top", "min": [4.2828, 2.1, 3.7321], "max": [5.2254, 2.15, 3.7884], "mat": "frame", "cat": "structure"}, {"name": "PF_Chambre_1_frame_l", "min": [4.2828, 0.03, 3.7321], "max": [4.3238, 2.15, 3.7884], "mat": "frame", "cat": "structure"}, {"name": "PF_Chambre_1_frame_r", "min": [5.1844, 0.03, 3.7321], "max": [5.2254, 2.15, 3.7884], "mat": "frame", "cat": "structure"}, {"name": "PF_Chambre_1_glass", "min": [4.3238, 0.08, 3.75], "max": [5.1844, 2.1, 3.7705], "mat": "glass", "cat": "structure"}, {"name": "Mur_Sud_Ch1_Droite", "min": [5.2254, 0.0, 3.627], "max": [7.2336, 2.5, 3.8934], "mat": "ext_wall", "cat": "structure"}, {"name": "Mur_Partiel_Cuisine_Salon", "min": [-4.1189, 0.0, -1.6496], "max": [-4.0574, 2.5, 0.2664], "mat": "int_wall", "cat": "structure"}, {"name": "Mur_Niche_Cuisine_Gauche", "min": [-4.7643, 0.0, -1.6496], "max": [-4.7029, 2.5, -1.0041], "mat": "int_wall", "cat": "structure"}, {"name": "Mur_Niche_Cuisine_Bas", "min": [-4.7029, 0.0, -1.0656], "max": [-4.1189, 2.5, -1.0041], "mat": "int_wall", "cat": "structure"}, {"name": "Mur_Sep_Sejour_Ch2_Haut", "min": [-1.3525, 0.0, -1.6496], "max": [-1.1885, 2.5, -1.5779], "mat": "int_wall", "cat": "structure"}, {"name": "Porte_Sejour_Entree_linteau", "min": [-1.3525, 2.08, -1.5779], "max": [-1.1885, 2.5, -0.3893], "mat": "int_wall", "cat": "structure"}, {"name": "Mur_Sep_Sejour_Ch2", "min": [-1.3525, 0.0, -0.3893], "max": [-1.1885, 2.5, 3.627], "mat": "int_wall", "cat": "structure"}, {"name": "Mur_Nord_Ch2_G", "min": [-1.1885, 0.0, -0.666], "max": [-0.9836, 2.5, -0.6045], "mat": "int_wall", "cat": "structure"}, {"name": "Porte_Chambre_2_linteau", "min": [-0.9836, 2.08, -0.666], "max": [-0.082, 2.5, -0.6045], "mat": "int_wall", "cat": "structure"}, {"name": "Mur_Nord_Ch2_D", "min": [-0.082, 0.0, -0.666], "max": [1.2807, 2.5, -0.6045], "mat": "int_wall", "cat": "structure"}, {"name": "Mur_Sep_Ch2_WC_SDB", "min": [1.2193, 0.0, -0.6045], "max": [1.2807, 2.5, 3.627], "mat": "int_wall", "cat": "structure"}, {"name": "Mur_Nord_WC", "min": [1.2807, 0.0, -0.666], "max": [3.1148, 2.5, -0.6045], "mat": "int_wall", "cat": "structure"}, {"name": "Mur_Gaine_WC_Haut", "min": [1.2807, 0.0, 0.0], "max": [1.6803, 2.5, 0.0615], "mat": "int_wall", "cat": "structure"}, {"name": "Mur_Gaine_WC_Est", "min": [1.6189, 0.0, 0.0615], "max": [1.6803, 2.5, 1.2705], "mat": "int_wall", "cat": "structure"}, {"name": "Mur_Gaine_WC_Bas", "min": [1.2807, 0.0, 1.2705], "max": [1.6803, 2.5, 1.332], "mat": "int_wall", "cat": "structure"}, {"name": "Mur_Sud_WC", "min": [1.6803, 0.0, 0.7992], "max": [3.1148, 2.5, 0.8607], "mat": "int_wall", "cat": "structure"}, {"name": "Colonne_WC", "min": [2.8381, 0.0, 0.666], "max": [3.1148, 2.5, 0.7992], "mat": "int_wall", "cat": "structure"}, {"name": "Porte_WC_linteau", "min": [3.0533, 2.08, -0.6045], "max": [3.1148, 2.5, 0.3279], "mat": "int_wall", "cat": "structure"}, {"name": "Mur_Est_WC_Bas", "min": [3.0533, 0.0, 0.3279], "max": [3.1148, 2.5, 0.7992], "mat": "int_wall", "cat": "structure"}, {"name": "Porte_SDB_linteau", "min": [3.1148, 2.08, 0.7992], "max": [3.8934, 2.5, 0.8607], "mat": "int_wall", "cat": "structure"}, {"name": "Mur_Nord_SDB_Droite", "min": [3.8934, 0.0, 0.7992], "max": [4.1086, 2.5, 0.8607], "mat": "int_wall", "cat": "structure"}, {"name": "Mur_SDB_PL_G_Haut", "min": [1.2807, 0.0, 3.0225], "max": [1.9672, 2.5, 3.0738], "mat": "int_wall", "cat": "structure"}, {"name": "Mur_SDB_PL_G_Droite", "min": [1.916, 0.0, 3.0738], "max": [1.9672, 2.5, 3.627], "mat": "int_wall", "cat": "structure"}, {"name": "Mur_SDB_PL_D_Haut", "min": [3.4221, 0.0, 2.623], "max": [4.0676, 2.5, 2.6742], "mat": "int_wall", "cat": "structure"}, {"name": "Mur_SDB_PL_D_Gauche", "min": [3.4221, 0.0, 2.6742], "max": [3.4734, 2.5, 3.627], "mat": "int_wall", "cat": "structure"}, {"name": "Mur_Ouest_Ch1_Haut", "min": [4.3852, 0.0, -0.4303], "max": [4.4467, 2.5, -0.2152], "mat": "int_wall", "cat": "structure"}, {"name": "Porte_Chambre_1_linteau", "min": [4.3852, 2.08, -0.2152], "max": [4.4467, 2.5, 0.6967], "mat": "int_wall", "cat": "structure"}, {"name": "Mur_Ouest_Ch1_Decroche_V", "min": [4.3852, 0.0, 0.6967], "max": [4.4467, 2.5, 0.8607], "mat": "int_wall", "cat": "structure"}, {"name": "Mur_Ouest_Ch1_Decroche_H", "min": [4.0676, 0.0, 0.7992], "max": [4.3852, 2.5, 0.8607], "mat": "int_wall", "cat": "structure"}, {"name": "Mur_Sep_SDB_Ch1", "min": [4.0676, 0.0, 0.8607], "max": [4.1189, 2.5, 3.627], "mat": "int_wall", "cat": "structure"}, {"name": "Poteau_Balcon_1_1", "min": [-5.7787, 0.0, 4.7541], "max": [-5.5943, 1.05, 4.8975], "mat": "ext_wall", "cat": "structure"}, {"name": "Poteau_Balcon_1_2", "min": [-4.6824, 0.0, 4.7541], "max": [-4.498, 1.05, 4.8975], "mat": "ext_wall", "cat": "structure"}, {"name": "Poteau_Balcon_1_3", "min": [-2.4795, 0.0, 4.7541], "max": [-2.2951, 1.05, 4.8975], "mat": "ext_wall", "cat": "structure"}, {"name": "Poteau_Balcon_1_4", "min": [-0.3381, 0.0, 4.7541], "max": [-0.1434, 1.05, 4.8975], "mat": "ext_wall", "cat": "structure"}, {"name": "Poteau_Balcon_1_5", "min": [0.8094, 0.0, 4.7541], "max": [1.0041, 1.05, 4.8975], "mat": "ext_wall", "cat": "structure"}, {"name": "GardeCorps_Balcon_1_Sud", "min": [-5.7787, 0.05, 4.7951], "max": [1.0041, 1.05, 4.8361], "mat": "glass", "cat": "structure"}, {"name": "GardeCorps_Balcon_1_Ouest", "min": [-5.7787, 0.05, 2.8996], "max": [-5.7377, 1.05, 4.8361], "mat": "glass", "cat": "structure"}, {"name": "GardeCorps_Balcon_1_Est", "min": [0.9631, 0.05, 3.8934], "max": [1.0041, 1.05, 4.8361], "mat": "glass", "cat": "structure"}, {"name": "MainCourante_Balcon_1_Sud", "min": [-5.7787, 1.05, 4.7848], "max": [1.0041, 1.08, 4.8463], "mat": "frame", "cat": "structure"}, {"name": "Poteau_Balcon_2_1", "min": [4.1086, 0.0, 4.7541], "max": [4.3033, 1.05, 4.8975], "mat": "ext_wall", "cat": "structure"}, {"name": "Poteau_Balcon_2_2", "min": [7.3053, 0.0, 4.7541], "max": [7.5, 1.05, 4.8975], "mat": "ext_wall", "cat": "structure"}, {"name": "GardeCorps_Balcon_2_Sud", "min": [4.1086, 0.05, 4.7951], "max": [7.5, 1.05, 4.8361], "mat": "glass", "cat": "structure"}, {"name": "GardeCorps_Balcon_2_Ouest", "min": [4.1086, 0.05, 3.8934], "max": [4.1496, 1.05, 4.8361], "mat": "glass", "cat": "structure"}, {"name": "GardeCorps_Balcon_2_Est", "min": [7.459, 0.05, 3.8934], "max": [7.5, 1.05, 4.8361], "mat": "glass", "cat": "structure"}, {"name": "MainCourante_Balcon_2_Sud", "min": [4.1086, 1.05, 4.7848], "max": [7.5, 1.08, 4.8463], "mat": "frame", "cat": "structure"}, {"name": "Cuisine_Colonne_Frigo_Socle", "min": [-7.2029, 0.0, -1.6393], "max": [-6.6393, 0.08, -1.0553], "mat": "frame", "cat": "kitchen_lower", "fgrp": "cuisine_frigo"}, {"name": "Cuisine_Frigo_Encastre", "min": [-7.2234, 0.08, -1.6393], "max": [-6.6189, 2.08, -1.0246], "mat": "cabinet_front", "cat": "kitchen_lower", "fgrp": "cuisine_frigo"}, {"name": "Cuisine_Frigo_Porte", "min": [-7.2131, 0.09, -1.0246], "max": [-6.6291, 2.07, -1.0041], "mat": "cabinet_front", "cat": "kitchen_lower", "fgrp": "cuisine_frigo"}, {"name": "Cuisine_Frigo_Poignee", "min": [-6.6906, 0.9, -1.0041], "max": [-6.6598, 1.65, -0.9734], "mat": "frame", "cat": "kitchen_lower", "fgrp": "cuisine_frigo"}, {"name": "Cuisine_Nord_Socle", "min": [-6.6086, 0.0, -1.6393], "max": [-4.7643, 0.08, -1.0758], "mat": "frame", "cat": "kitchen_lower", "fgrp": "cuisine_bas"}, {"name": "Cuisine_Nord_Caisson_Base", "min": [-6.6086, 0.08, -1.6393], "max": [-4.7643, 0.87, -1.0348], "mat": "cabinet_body", "cat": "kitchen_lower", "fgrp": "cuisine_bas"}, {"name": "Cuisine_Tiroir_G_Bas", "min": [-6.6025, 0.09, -1.0348], "max": [-6.0102, 0.37, -1.0164], "mat": "cabinet_front", "cat": "kitchen_lower", "fgrp": "cuisine_bas"}, {"name": "Cuisine_Tiroir_G_Bas_Poignee", "min": [-6.3986, 0.335, -1.0164], "max": [-6.2141, 0.355, -1.0072], "mat": "frame", "cat": "kitchen_lower", "fgrp": "cuisine_bas"}, {"name": "Cuisine_Tiroir_G_Milieu", "min": [-6.6025, 0.385, -1.0348], "max": [-6.0102, 0.65, -1.0164], "mat": "cabinet_front", "cat": "kitchen_lower", "fgrp": "cuisine_bas"}, {"name": "Cuisine_Tiroir_G_Milieu_Poignee", "min": [-6.3986, 0.615, -1.0164], "max": [-6.2141, 0.635, -1.0072], "mat": "frame", "cat": "kitchen_lower", "fgrp": "cuisine_bas"}, {"name": "Cuisine_Tiroir_G_Haut", "min": [-6.6025, 0.665, -1.0348], "max": [-6.0102, 0.855, -1.0164], "mat": "cabinet_front", "cat": "kitchen_lower", "fgrp": "cuisine_bas"}, {"name": "Cuisine_Tiroir_G_Haut_Poignee", "min": [-6.3986, 0.82, -1.0164], "max": [-6.2141, 0.84, -1.0072], "mat": "frame", "cat": "kitchen_lower", "fgrp": "cuisine_bas"}, {"name": "Cuisine_Four_Tiroir_Bas", "min": [-5.9877, 0.09, -1.0348], "max": [-5.3955, 0.24, -1.0164], "mat": "cabinet_front", "cat": "kitchen_lower", "fgrp": "cuisine_electromenager"}, {"name": "Cuisine_Four_Tiroir_Bas_Poignee", "min": [-5.7838, 0.205, -1.0164], "max": [-5.5994, 0.225, -1.0072], "mat": "frame", "cat": "kitchen_lower", "fgrp": "cuisine_electromenager"}, {"name": "Cuisine_Four_Cadre", "min": [-5.9836, 0.255, -1.0348], "max": [-5.3996, 0.855, -1.0092], "mat": "appliance_black", "cat": "kitchen_lower", "fgrp": "cuisine_electromenager"}, {"name": "Cuisine_Four_Vitre", "min": [-5.9324, 0.3, -1.0092], "max": [-5.4508, 0.72, -1.002], "mat": "appliance_glass", "cat": "kitchen_lower", "fgrp": "cuisine_electromenager"}, {"name": "Cuisine_Four_Bandeau", "min": [-5.9734, 0.75, -1.0092], "max": [-5.4098, 0.845, -1.002], "mat": "stainless", "cat": "kitchen_lower", "fgrp": "cuisine_electromenager"}, {"name": "Cuisine_Four_Poignee", "min": [-5.9221, 0.71, -1.002], "max": [-5.4611, 0.735, -0.9785], "mat": "stainless", "cat": "kitchen_lower", "fgrp": "cuisine_electromenager"}, {"name": "Cuisine_MO_Tiroir_Bas", "min": [-5.373, 0.09, -1.0348], "max": [-4.7705, 0.27, -1.0164], "mat": "cabinet_front", "cat": "kitchen_lower", "fgrp": "cuisine_bas"}, {"name": "Cuisine_MO_Tiroir_Bas_Poignee", "min": [-5.1639, 0.235, -1.0164], "max": [-4.9795, 0.255, -1.0072], "mat": "frame", "cat": "kitchen_lower", "fgrp": "cuisine_bas"}, {"name": "Cuisine_MO_Tiroir_Milieu", "min": [-5.373, 0.285, -1.0348], "max": [-4.7705, 0.465, -1.0164], "mat": "cabinet_front", "cat": "kitchen_lower", "fgrp": "cuisine_bas"}, {"name": "Cuisine_MO_Tiroir_Milieu_Poignee", "min": [-5.1639, 0.43, -1.0164], "max": [-4.9795, 0.45, -1.0072], "mat": "frame", "cat": "kitchen_lower", "fgrp": "cuisine_bas"}, {"name": "Cuisine_MicroOnde_Cadre", "min": [-5.3689, 0.48, -1.0348], "max": [-4.7746, 0.855, -1.0092], "mat": "appliance_black", "cat": "kitchen_lower", "fgrp": "cuisine_electromenager"}, {"name": "Cuisine_MicroOnde_Vitre", "min": [-5.3279, 0.52, -1.0092], "max": [-4.918, 0.81, -1.002], "mat": "appliance_glass", "cat": "kitchen_lower", "fgrp": "cuisine_electromenager"}, {"name": "Cuisine_MicroOnde_Commandes", "min": [-4.8975, 0.52, -1.0092], "max": [-4.8053, 0.81, -1.002], "mat": "stainless", "cat": "kitchen_lower", "fgrp": "cuisine_electromenager"}, {"name": "Cuisine_Nord_Plan_Travail", "min": [-6.6189, 0.87, -1.6393], "max": [-4.7643, 0.915, -0.9939], "mat": "stone_top", "cat": "kitchen_lower", "fgrp": "cuisine_plan"}, {"name": "Cuisine_Nord_Credence", "min": [-6.6189, 0.915, -1.6496], "max": [-4.7643, 1.58, -1.6189], "mat": "stone_top", "cat": "kitchen_lower", "fgrp": "cuisine_plan"}, {"name": "Induction_Invisible_Zone_1_H", "min": [-5.9273, 0.915, -1.4431], "max": [-5.7531, 0.917, -1.4257], "mat": "induction_mark", "cat": "induction_mark", "fgrp": "cuisine_plan"}, {"name": "Induction_Invisible_Zone_1_V", "min": [-5.8489, 0.915, -1.5215], "max": [-5.8315, 0.917, -1.3473], "mat": "induction_mark", "cat": "induction_mark", "fgrp": "cuisine_plan"}, {"name": "Induction_Invisible_Zone_1_Centre", "min": [-5.8607, 0.915, -1.4549], "max": [-5.8197, 0.917, -1.4139], "mat": "induction_mark", "cat": "induction_mark", "fgrp": "cuisine_plan"}, {"name": "Induction_Invisible_Zone_2_H", "min": [-5.6301, 0.915, -1.4431], "max": [-5.4559, 0.917, -1.4257], "mat": "induction_mark", "cat": "induction_mark", "fgrp": "cuisine_plan"}, {"name": "Induction_Invisible_Zone_2_V", "min": [-5.5517, 0.915, -1.5215], "max": [-5.5343, 0.917, -1.3473], "mat": "induction_mark", "cat": "induction_mark", "fgrp": "cuisine_plan"}, {"name": "Induction_Invisible_Zone_2_Centre", "min": [-5.5635, 0.915, -1.4549], "max": [-5.5225, 0.917, -1.4139], "mat": "induction_mark", "cat": "induction_mark", "fgrp": "cuisine_plan"}, {"name": "Induction_Invisible_Zone_3_H", "min": [-5.9273, 0.915, -1.2075], "max": [-5.7531, 0.917, -1.1901], "mat": "induction_mark", "cat": "induction_mark", "fgrp": "cuisine_plan"}, {"name": "Induction_Invisible_Zone_3_V", "min": [-5.8489, 0.915, -1.2859], "max": [-5.8315, 0.917, -1.1117], "mat": "induction_mark", "cat": "induction_mark", "fgrp": "cuisine_plan"}, {"name": "Induction_Invisible_Zone_3_Centre", "min": [-5.8607, 0.915, -1.2193], "max": [-5.8197, 0.917, -1.1783], "mat": "induction_mark", "cat": "induction_mark", "fgrp": "cuisine_plan"}, {"name": "Induction_Invisible_Zone_4_H", "min": [-5.6301, 0.915, -1.2075], "max": [-5.4559, 0.917, -1.1901], "mat": "induction_mark", "cat": "induction_mark", "fgrp": "cuisine_plan"}, {"name": "Induction_Invisible_Zone_4_V", "min": [-5.5517, 0.915, -1.2859], "max": [-5.5343, 0.917, -1.1117], "mat": "induction_mark", "cat": "induction_mark", "fgrp": "cuisine_plan"}, {"name": "Induction_Invisible_Zone_4_Centre", "min": [-5.5635, 0.915, -1.2193], "max": [-5.5225, 0.917, -1.1783], "mat": "induction_mark", "cat": "induction_mark", "fgrp": "cuisine_plan"}, {"name": "Induction_Invisible_Commandes", "min": [-5.8299, 0.915, -1.0963], "max": [-5.5533, 0.917, -1.0451], "mat": "induction_mark", "cat": "induction_mark", "fgrp": "cuisine_plan"}, {"name": "Cuisine_Hotte_Corps", "min": [-5.9939, 1.52, -1.6393], "max": [-5.3893, 1.58, -1.1475], "mat": "appliance_black", "cat": "kitchen_upper", "fgrp": "cuisine_hotte"}, {"name": "Cuisine_Hotte_Bandeau", "min": [-5.9939, 1.53, -1.1475], "max": [-5.3893, 1.575, -1.127], "mat": "stainless", "cat": "kitchen_upper", "fgrp": "cuisine_hotte"}, {"name": "Cuisine_Hotte_Grille", "min": [-5.9426, 1.515, -1.5676], "max": [-5.4406, 1.52, -1.209], "mat": "stainless", "cat": "kitchen_upper", "fgrp": "cuisine_hotte"}, {"name": "Cuisine_Hotte_LED", "min": [-5.9324, 1.515, -1.6086], "max": [-5.4508, 1.52, -1.5779], "mat": "led_warm", "cat": "kitchen_upper", "fgrp": "cuisine_hotte"}, {"name": "Cuisine_Hotte_Cheminee", "min": [-5.8197, 2.08, -1.6496], "max": [-5.5533, 2.5, -1.3934], "mat": "appliance_black", "cat": "kitchen_upper", "fgrp": "cuisine_hotte"}, {"name": "Cuisine_Nord_Meuble_Haut_Large_1", "min": [-6.6086, 1.58, -1.6496], "max": [-5.6967, 2.08, -1.2807], "mat": "cabinet_upper", "cat": "kitchen_upper", "fgrp": "cuisine_haut_nord"}, {"name": "Cuisine_Nord_Meuble_Haut_Large_2", "min": [-5.6762, 1.58, -1.6496], "max": [-4.7643, 2.08, -1.2807], "mat": "cabinet_upper", "cat": "kitchen_upper", "fgrp": "cuisine_haut_nord"}, {"name": "Cuisine_Nord_Haut_1_Porte_Bas", "min": [-6.6035, 1.585, -1.2807], "max": [-5.7018, 1.825, -1.2654], "mat": "cabinet_upper", "cat": "kitchen_upper", "fgrp": "cuisine_haut_nord"}, {"name": "Cuisine_Nord_Haut_1_Porte_Haut", "min": [-6.6035, 1.835, -1.2807], "max": [-5.7018, 2.075, -1.2654], "mat": "cabinet_upper", "cat": "kitchen_upper", "fgrp": "cuisine_haut_nord"}, {"name": "Cuisine_Nord_Haut_2_Porte_Bas", "min": [-5.6711, 1.585, -1.2807], "max": [-4.7695, 1.825, -1.2654], "mat": "cabinet_upper", "cat": "kitchen_upper", "fgrp": "cuisine_haut_nord"}, {"name": "Cuisine_Nord_Haut_2_Porte_Haut", "min": [-5.6711, 1.835, -1.2807], "max": [-4.7695, 2.075, -1.2654], "mat": "cabinet_upper", "cat": "kitchen_upper", "fgrp": "cuisine_haut_nord"}, {"name": "Cuisine_Nord_LED", "min": [-6.5984, 1.565, -1.3934], "max": [-4.7848, 1.58, -1.3525], "mat": "led_warm", "cat": "kitchen_upper", "fgrp": "cuisine_haut_nord"}, {"name": "Cuisine_Evier_Socle", "min": [-4.6414, 0.0, -0.9939], "max": [-4.1189, 0.08, -0.3791], "mat": "frame", "cat": "kitchen_lower", "fgrp": "cuisine_bas"}, {"name": "Cuisine_Evier_Meuble_1", "min": [-4.6926, 0.08, -0.9939], "max": [-4.1189, 0.87, -0.3791], "mat": "cabinet_front", "cat": "kitchen_lower", "fgrp": "cuisine_bas"}, {"name": "Cuisine_LaveLinge_Socle", "min": [-4.6619, 0.0, -0.3586], "max": [-4.1291, 0.04, 0.2459], "mat": "frame", "cat": "kitchen_lower", "fgrp": "cuisine_lave_linge"}, {"name": "Cuisine_LaveLinge_Corps", "min": [-4.6926, 0.04, -0.3586], "max": [-4.1291, 0.865, 0.2459], "mat": "cabinet_front", "cat": "kitchen_lower", "fgrp": "cuisine_lave_linge"}, {"name": "Cuisine_LaveLinge_Bac", "min": [-4.708, 0.75, -0.3279], "max": [-4.6926, 0.84, -0.1537], "mat": "cabinet_body", "cat": "kitchen_lower", "fgrp": "cuisine_lave_linge"}, {"name": "Cuisine_LaveLinge_Selecteur", "min": [-4.7182, 0.76, -0.0922], "max": [-4.6926, 0.83, -0.0205], "mat": "stainless", "cat": "kitchen_lower", "fgrp": "cuisine_lave_linge"}, {"name": "Cuisine_LaveLinge_Ecran", "min": [-4.708, 0.76, 0.0205], "max": [-4.6926, 0.83, 0.2152], "mat": "appliance_black", "cat": "kitchen_lower", "fgrp": "cuisine_lave_linge"}, {"name": "Cuisine_LaveLinge_LED", "min": [-4.7111, 0.79, 0.0512], "max": [-4.708, 0.81, 0.1844], "mat": "led_warm", "cat": "kitchen_lower", "fgrp": "cuisine_lave_linge"}, {"name": "Cuisine_LaveLinge_Hublot_Cadre_Ext", "min": [-4.7111, 0.26, -0.2561], "max": [-4.6926, 0.65, 0.1434], "mat": "appliance_black", "cat": "kitchen_lower", "fgrp": "cuisine_lave_linge"}, {"name": "Cuisine_LaveLinge_Hublot_Anneau", "min": [-4.7172, 0.29, -0.2254], "max": [-4.709, 0.62, 0.1127], "mat": "stainless", "cat": "kitchen_lower", "fgrp": "cuisine_lave_linge"}, {"name": "Cuisine_LaveLinge_Hublot_Vitre", "min": [-4.7213, 0.32, -0.1947], "max": [-4.7131, 0.59, 0.082], "mat": "appliance_glass", "cat": "kitchen_lower", "fgrp": "cuisine_lave_linge"}, {"name": "Cuisine_LaveLinge_Hublot_Poignee", "min": [-4.7234, 0.41, 0.0717], "max": [-4.7111, 0.5, 0.123], "mat": "stainless", "cat": "kitchen_lower", "fgrp": "cuisine_lave_linge"}, {"name": "Cuisine_Evier_Plan_Travail", "min": [-4.7131, 0.87, -1.0041], "max": [-4.1189, 0.915, 0.2664], "mat": "stone_top", "cat": "kitchen_lower", "fgrp": "cuisine_plan"}, {"name": "Cuisine_Evier_Cuve", "min": [-4.5902, 0.905, -0.8402], "max": [-4.2418, 0.92, -0.3279], "mat": "stainless", "cat": "kitchen_lower", "fgrp": "cuisine_plan"}, {"name": "Cuisine_Evier_Robinet_Base", "min": [-4.2213, 0.915, -0.6045], "max": [-4.1598, 1.18, -0.5533], "mat": "stainless", "cat": "kitchen_lower", "fgrp": "cuisine_plan"}, {"name": "Cuisine_Evier_Robinet_Bec", "min": [-4.3443, 1.15, -0.5943], "max": [-4.2008, 1.18, -0.5635], "mat": "stainless", "cat": "kitchen_lower", "fgrp": "cuisine_plan"}, {"name": "Cuisine_Evier_Credence", "min": [-4.1496, 0.915, -1.0041], "max": [-4.1189, 1.58, 0.2664], "mat": "stone_top", "cat": "kitchen_lower", "fgrp": "cuisine_plan"}, {"name": "Cuisine_Evier_Meuble_Haut_Large", "min": [-4.4877, 1.58, -0.9939], "max": [-4.1189, 2.08, 0.2561], "mat": "cabinet_upper", "cat": "kitchen_upper", "fgrp": "cuisine_haut_evier"}, {"name": "Cuisine_Evier_Meuble_Haut_Porte_1", "min": [-4.5031, 1.585, -0.9836], "max": [-4.4877, 2.075, -0.3791], "mat": "cabinet_upper", "cat": "kitchen_upper", "fgrp": "cuisine_haut_evier"}, {"name": "Cuisine_Evier_Meuble_Haut_Porte_2", "min": [-4.5031, 1.585, -0.3586], "max": [-4.4877, 2.075, 0.2459], "mat": "cabinet_upper", "cat": "kitchen_upper", "fgrp": "cuisine_haut_evier"}, {"name": "Cuisine_Evier_LED", "min": [-4.4262, 1.565, -0.9836], "max": [-4.3852, 1.58, 0.2459], "mat": "led_warm", "cat": "kitchen_upper", "fgrp": "cuisine_haut_evier"}, {"name": "Ilot_Socle", "min": [-6.4652, 0.0, 0.6557], "max": [-4.959, 0.08, 1.2705], "mat": "frame", "cat": "kitchen_lower", "fgrp": "ilot_base"}, {"name": "Ilot_Caisson_Central", "min": [-6.5061, 0.08, 0.6148], "max": [-4.918, 0.87, 1.3115], "mat": "cabinet_island", "cat": "kitchen_lower", "fgrp": "ilot_base"}, {"name": "Ilot_Tiroir_235_Bas", "min": [-6.5, 0.09, 0.5963], "max": [-5.9898, 0.37, 0.6148], "mat": "cabinet_island", "cat": "kitchen_lower", "fgrp": "ilot_base"}, {"name": "Ilot_Tiroir_235_Bas_Poignee", "min": [-6.3371, 0.335, 0.5871], "max": [-6.1527, 0.355, 0.5963], "mat": "stainless", "cat": "kitchen_lower", "fgrp": "ilot_base"}, {"name": "Ilot_Tiroir_235_Milieu", "min": [-6.5, 0.385, 0.5963], "max": [-5.9898, 0.65, 0.6148], "mat": "cabinet_island", "cat": "kitchen_lower", "fgrp": "ilot_base"}, {"name": "Ilot_Tiroir_235_Milieu_Poignee", "min": [-6.3371, 0.615, 0.5871], "max": [-6.1527, 0.635, 0.5963], "mat": "stainless", "cat": "kitchen_lower", "fgrp": "ilot_base"}, {"name": "Ilot_Tiroir_235_Haut", "min": [-6.5, 0.665, 0.5963], "max": [-5.9898, 0.855, 0.6148], "mat": "cabinet_island", "cat": "kitchen_lower", "fgrp": "ilot_base"}, {"name": "Ilot_Tiroir_235_Haut_Poignee", "min": [-6.3371, 0.82, 0.5871], "max": [-6.1527, 0.84, 0.5963], "mat": "stainless", "cat": "kitchen_lower", "fgrp": "ilot_base"}, {"name": "Ilot_Tiroir_287_Bas", "min": [-5.9672, 0.09, 0.5963], "max": [-5.457, 0.37, 0.6148], "mat": "cabinet_island", "cat": "kitchen_lower", "fgrp": "ilot_base"}, {"name": "Ilot_Tiroir_287_Bas_Poignee", "min": [-5.8043, 0.335, 0.5871], "max": [-5.6199, 0.355, 0.5963], "mat": "stainless", "cat": "kitchen_lower", "fgrp": "ilot_base"}, {"name": "Ilot_Tiroir_287_Milieu", "min": [-5.9672, 0.385, 0.5963], "max": [-5.457, 0.65, 0.6148], "mat": "cabinet_island", "cat": "kitchen_lower", "fgrp": "ilot_base"}, {"name": "Ilot_Tiroir_287_Milieu_Poignee", "min": [-5.8043, 0.615, 0.5871], "max": [-5.6199, 0.635, 0.5963], "mat": "stainless", "cat": "kitchen_lower", "fgrp": "ilot_base"}, {"name": "Ilot_Tiroir_287_Haut", "min": [-5.9672, 0.665, 0.5963], "max": [-5.457, 0.855, 0.6148], "mat": "cabinet_island", "cat": "kitchen_lower", "fgrp": "ilot_base"}, {"name": "Ilot_Tiroir_287_Haut_Poignee", "min": [-5.8043, 0.82, 0.5871], "max": [-5.6199, 0.84, 0.5963], "mat": "stainless", "cat": "kitchen_lower", "fgrp": "ilot_base"}, {"name": "Ilot_Tiroir_339_Bas", "min": [-5.4344, 0.09, 0.5963], "max": [-4.9242, 0.37, 0.6148], "mat": "cabinet_island", "cat": "kitchen_lower", "fgrp": "ilot_base"}, {"name": "Ilot_Tiroir_339_Bas_Poignee", "min": [-5.2715, 0.335, 0.5871], "max": [-5.0871, 0.355, 0.5963], "mat": "stainless", "cat": "kitchen_lower", "fgrp": "ilot_base"}, {"name": "Ilot_Tiroir_339_Milieu", "min": [-5.4344, 0.385, 0.5963], "max": [-4.9242, 0.65, 0.6148], "mat": "cabinet_island", "cat": "kitchen_lower", "fgrp": "ilot_base"}, {"name": "Ilot_Tiroir_339_Milieu_Poignee", "min": [-5.2715, 0.615, 0.5871], "max": [-5.0871, 0.635, 0.5963], "mat": "stainless", "cat": "kitchen_lower", "fgrp": "ilot_base"}, {"name": "Ilot_Tiroir_339_Haut", "min": [-5.4344, 0.665, 0.5963], "max": [-4.9242, 0.855, 0.6148], "mat": "cabinet_island", "cat": "kitchen_lower", "fgrp": "ilot_base"}, {"name": "Ilot_Tiroir_339_Haut_Poignee", "min": [-5.2715, 0.82, 0.5871], "max": [-5.0871, 0.84, 0.5963], "mat": "stainless", "cat": "kitchen_lower", "fgrp": "ilot_base"}, {"name": "Ilot_Plan_Pierre_Continu", "min": [-6.5471, 0.87, 0.584], "max": [-4.877, 0.918, 1.6701], "mat": "stone_top", "cat": "kitchen_lower", "fgrp": "ilot_plan"}, {"name": "Tabouret_Ilot_1_Pied_1", "min": [-6.4037, 0.0, 1.4549], "max": [-6.373, 0.63, 1.4857], "mat": "frame", "cat": "kitchen_lower", "fgrp": "ilot_tabourets"}, {"name": "Tabouret_Ilot_1_Pied_2", "min": [-6.0861, 0.0, 1.4549], "max": [-6.0553, 0.63, 1.4857], "mat": "frame", "cat": "kitchen_lower", "fgrp": "ilot_tabourets"}, {"name": "Tabouret_Ilot_1_Pied_3", "min": [-6.4037, 0.0, 1.752], "max": [-6.373, 0.63, 1.7828], "mat": "frame", "cat": "kitchen_lower", "fgrp": "ilot_tabourets"}, {"name": "Tabouret_Ilot_1_Pied_4", "min": [-6.0861, 0.0, 1.752], "max": [-6.0553, 0.63, 1.7828], "mat": "frame", "cat": "kitchen_lower", "fgrp": "ilot_tabourets"}, {"name": "Tabouret_Ilot_1_ReposePied", "min": [-6.4037, 0.22, 1.4549], "max": [-6.0553, 0.24, 1.4754], "mat": "frame", "cat": "kitchen_lower", "fgrp": "ilot_tabourets"}, {"name": "Tabouret_Ilot_1_Assise", "min": [-6.4037, 0.63, 1.4549], "max": [-6.0553, 0.67, 1.7828], "mat": "wood_furn", "cat": "kitchen_lower", "fgrp": "ilot_tabourets"}, {"name": "Tabouret_Ilot_1_Dossier", "min": [-6.4037, 0.67, 1.752], "max": [-6.0553, 0.84, 1.7828], "mat": "wood_furn", "cat": "kitchen_lower", "fgrp": "ilot_tabourets"}, {"name": "Tabouret_Ilot_2_Pied_1", "min": [-5.8811, 0.0, 1.4549], "max": [-5.8504, 0.63, 1.4857], "mat": "frame", "cat": "kitchen_lower", "fgrp": "ilot_tabourets"}, {"name": "Tabouret_Ilot_2_Pied_2", "min": [-5.5635, 0.0, 1.4549], "max": [-5.5328, 0.63, 1.4857], "mat": "frame", "cat": "kitchen_lower", "fgrp": "ilot_tabourets"}, {"name": "Tabouret_Ilot_2_Pied_3", "min": [-5.8811, 0.0, 1.752], "max": [-5.8504, 0.63, 1.7828], "mat": "frame", "cat": "kitchen_lower", "fgrp": "ilot_tabourets"}, {"name": "Tabouret_Ilot_2_Pied_4", "min": [-5.5635, 0.0, 1.752], "max": [-5.5328, 0.63, 1.7828], "mat": "frame", "cat": "kitchen_lower", "fgrp": "ilot_tabourets"}, {"name": "Tabouret_Ilot_2_ReposePied", "min": [-5.8811, 0.22, 1.4549], "max": [-5.5328, 0.24, 1.4754], "mat": "frame", "cat": "kitchen_lower", "fgrp": "ilot_tabourets"}, {"name": "Tabouret_Ilot_2_Assise", "min": [-5.8811, 0.63, 1.4549], "max": [-5.5328, 0.67, 1.7828], "mat": "wood_furn", "cat": "kitchen_lower", "fgrp": "ilot_tabourets"}, {"name": "Tabouret_Ilot_2_Dossier", "min": [-5.8811, 0.67, 1.752], "max": [-5.5328, 0.84, 1.7828], "mat": "wood_furn", "cat": "kitchen_lower", "fgrp": "ilot_tabourets"}, {"name": "Tabouret_Ilot_3_Pied_1", "min": [-5.3586, 0.0, 1.4549], "max": [-5.3279, 0.63, 1.4857], "mat": "frame", "cat": "kitchen_lower", "fgrp": "ilot_tabourets"}, {"name": "Tabouret_Ilot_3_Pied_2", "min": [-5.041, 0.0, 1.4549], "max": [-5.0102, 0.63, 1.4857], "mat": "frame", "cat": "kitchen_lower", "fgrp": "ilot_tabourets"}, {"name": "Tabouret_Ilot_3_Pied_3", "min": [-5.3586, 0.0, 1.752], "max": [-5.3279, 0.63, 1.7828], "mat": "frame", "cat": "kitchen_lower", "fgrp": "ilot_tabourets"}, {"name": "Tabouret_Ilot_3_Pied_4", "min": [-5.041, 0.0, 1.752], "max": [-5.0102, 0.63, 1.7828], "mat": "frame", "cat": "kitchen_lower", "fgrp": "ilot_tabourets"}, {"name": "Tabouret_Ilot_3_ReposePied", "min": [-5.3586, 0.22, 1.4549], "max": [-5.0102, 0.24, 1.4754], "mat": "frame", "cat": "kitchen_lower", "fgrp": "ilot_tabourets"}, {"name": "Tabouret_Ilot_3_Assise", "min": [-5.3586, 0.63, 1.4549], "max": [-5.0102, 0.67, 1.7828], "mat": "wood_furn", "cat": "kitchen_lower", "fgrp": "ilot_tabourets"}, {"name": "Tabouret_Ilot_3_Dossier", "min": [-5.3586, 0.67, 1.752], "max": [-5.0102, 0.84, 1.7828], "mat": "wood_furn", "cat": "kitchen_lower", "fgrp": "ilot_tabourets"}, {"name": "Canape_Assise", "min": [-3.6475, 0.1, -1.4549], "max": [-2.4795, 0.42, -0.7684], "mat": "sofa_fabric", "cat": "other_furn", "fgrp": "salon_canape"}, {"name": "Canape_Dossier", "min": [-3.791, 0.1, -1.6189], "max": [-2.3361, 0.78, -1.4139], "mat": "sofa_fabric", "cat": "other_furn", "fgrp": "salon_canape"}, {"name": "Canape_Accoudoir_G", "min": [-3.791, 0.1, -1.4139], "max": [-3.627, 0.62, -0.7684], "mat": "sofa_fabric", "cat": "other_furn", "fgrp": "salon_canape"}, {"name": "Canape_Accoudoir_D", "min": [-2.5, 0.1, -1.4139], "max": [-2.3361, 0.62, -0.7684], "mat": "sofa_fabric", "cat": "other_furn", "fgrp": "salon_canape"}, {"name": "Canape_Socle", "min": [-3.7602, 0.0, -1.5881], "max": [-2.3668, 0.1, -0.7992], "mat": "frame", "cat": "other_furn", "fgrp": "salon_canape"}, {"name": "Entree_Placard_PL", "min": [0.5328, 0.0, -3.7705], "max": [1.168, 2.3, -2.0697], "mat": "cabinet_front", "cat": "other_furn", "fgrp": "entree_placard"}, {"name": "Ch2_Lit_Cadre", "min": [0.2869, 0.0, -0.5943], "max": [1.209, 0.28, 1.291], "mat": "wood_furn", "cat": "other_furn", "fgrp": "ch2_lit"}, {"name": "Ch2_Lit_Matelas", "min": [0.3074, 0.28, -0.5328], "max": [1.1885, 0.48, 1.2705], "mat": "bed_linen", "cat": "other_furn", "fgrp": "ch2_lit"}, {"name": "Ch2_Lit_Tete", "min": [0.2869, 0.28, -0.5943], "max": [1.209, 0.86, -0.5328], "mat": "wood_furn", "cat": "other_furn", "fgrp": "ch2_lit"}, {"name": "Ch2_Lit_Oreiller", "min": [0.4303, 0.48, -0.502], "max": [1.0656, 0.58, -0.1537], "mat": "pillow", "cat": "other_furn", "fgrp": "ch2_lit"}, {"name": "Ch2_Bureau_Plateau", "min": [-1.1783, 0.72, 1.3832], "max": [-0.6967, 0.75, 2.541], "mat": "wood_furn", "cat": "other_furn", "fgrp": "ch2_bureau"}, {"name": "Ch2_Bureau_Pied_N", "min": [-1.1783, 0.0, 1.3832], "max": [-0.707, 0.72, 1.4242], "mat": "wood_furn", "cat": "other_furn", "fgrp": "ch2_bureau"}, {"name": "Ch2_Bureau_Pied_S", "min": [-1.1783, 0.0, 2.5], "max": [-0.707, 0.72, 2.541], "mat": "wood_furn", "cat": "other_furn", "fgrp": "ch2_bureau"}, {"name": "Ch2_Chaise_Assise", "min": [-0.6557, 0.44, 1.752], "max": [-0.3074, 0.48, 2.1414], "mat": "wood_furn", "cat": "other_furn", "fgrp": "ch2_bureau"}, {"name": "Ch2_Chaise_Dossier", "min": [-0.3381, 0.48, 1.752], "max": [-0.3074, 0.84, 2.1414], "mat": "wood_furn", "cat": "other_furn", "fgrp": "ch2_bureau"}, {"name": "WC_Reservoir", "min": [1.6906, 0.35, 0.2357], "max": [1.8648, 0.78, 0.6148], "mat": "ceramic", "cat": "other_furn", "fgrp": "wc_sanitaires"}, {"name": "WC_Cuvette", "min": [1.8648, 0.0, 0.2664], "max": [2.2746, 0.41, 0.584], "mat": "ceramic", "cat": "other_furn", "fgrp": "wc_sanitaires"}, {"name": "WC_LaveMains", "min": [2.7459, 0.65, 0.4918], "max": [3.043, 0.82, 0.7889], "mat": "ceramic", "cat": "other_furn", "fgrp": "wc_sanitaires"}, {"name": "SDB_Baignoire_Fond", "min": [1.3012, 0.0, 1.3934], "max": [1.9775, 0.14, 3.002], "mat": "ceramic", "cat": "other_furn", "fgrp": "sdb_baignoire"}, {"name": "SDB_Baignoire_Bord_O", "min": [1.3012, 0.14, 1.3934], "max": [1.373, 0.55, 3.002], "mat": "ceramic", "cat": "other_furn", "fgrp": "sdb_baignoire"}, {"name": "SDB_Baignoire_Bord_E", "min": [1.9057, 0.14, 1.3934], "max": [1.9775, 0.55, 3.002], "mat": "ceramic", "cat": "other_furn", "fgrp": "sdb_baignoire"}, {"name": "SDB_Baignoire_Bord_N", "min": [1.373, 0.14, 1.3934], "max": [1.9057, 0.55, 1.4652], "mat": "ceramic", "cat": "other_furn", "fgrp": "sdb_baignoire"}, {"name": "SDB_Baignoire_Bord_S", "min": [1.373, 0.14, 2.9303], "max": [1.9057, 0.55, 3.002], "mat": "ceramic", "cat": "other_furn", "fgrp": "sdb_baignoire"}, {"name": "SDB_Meuble_Vasque", "min": [2.0287, 0.15, 0.8709], "max": [2.8893, 0.82, 1.373], "mat": "cabinet_front", "cat": "other_furn", "fgrp": "sdb_meuble_vasque"}, {"name": "SDB_Lavabo", "min": [2.0902, 0.82, 0.9119], "max": [2.8279, 0.87, 1.3115], "mat": "ceramic", "cat": "other_furn", "fgrp": "sdb_vasque"}, {"name": "SDB_Robinet", "min": [2.4385, 0.87, 0.8811], "max": [2.4795, 1.02, 0.9836], "mat": "stainless", "cat": "other_furn", "fgrp": "sdb_vasque"}, {"name": "SDB_Placard_SO", "min": [1.3012, 0.0, 3.084], "max": [1.9057, 2.3, 3.6066], "mat": "cabinet_front", "cat": "other_furn", "fgrp": "sdb_placard_so"}, {"name": "SDB_Placard_SE", "min": [3.4836, 0.0, 2.6844], "max": [4.0574, 2.3, 3.6066], "mat": "cabinet_front", "cat": "other_furn", "fgrp": "sdb_placard_se"}, {"name": "Ch1_Lit_Cadre", "min": [5.2664, 0.0, 0.6865], "max": [7.2234, 0.28, 2.3566], "mat": "wood_furn", "cat": "other_furn", "fgrp": "ch1_lit_cadre"}, {"name": "Ch1_Lit_Matelas", "min": [5.2869, 0.28, 0.7172], "max": [7.1516, 0.5, 2.3258], "mat": "bed_linen", "cat": "other_furn", "fgrp": "ch1_lit_linge"}, {"name": "Ch1_Lit_Tete", "min": [7.1516, 0.28, 0.6865], "max": [7.2234, 0.92, 2.3566], "mat": "wood_furn", "cat": "other_furn", "fgrp": "ch1_lit_cadre"}, {"name": "Ch1_Lit_Oreiller_1", "min": [6.7418, 0.5, 0.8402], "max": [7.1107, 0.6, 1.4344], "mat": "pillow", "cat": "other_furn", "fgrp": "ch1_lit_linge"}, {"name": "Ch1_Lit_Oreiller_2", "min": [6.7418, 0.5, 1.5984], "max": [7.1107, 0.6, 2.1926], "mat": "pillow", "cat": "other_furn", "fgrp": "ch1_lit_linge"}];
     const PANELS = [{"wall": "cuisine_ouest", "room": "cuisine", "n": "+X", "f": -7.2511, "u0": -1.6496, "u1": 0.5225, "y0": 0.0, "y1": 2.5}, {"wall": "cuisine_ouest", "room": "cuisine", "n": "+X", "f": -7.2511, "u0": 0.5225, "u1": 1.4037, "y0": 0.0, "y1": 0.9}, {"wall": "cuisine_ouest", "room": "cuisine", "n": "+X", "f": -7.2511, "u0": 0.5225, "u1": 1.4037, "y0": 2.15, "y1": 2.5}, {"wall": "cuisine_ouest", "room": "cuisine", "n": "+X", "f": -7.2511, "u0": 1.4037, "u1": 2.6332, "y0": 0.0, "y1": 2.5}, {"wall": "cuisine_nord", "room": "cuisine", "n": "+Z", "f": -1.6466, "u0": -7.2541, "u1": -4.7643, "y0": 0.0, "y1": 2.5}, {"wall": "cuisine_niche", "room": "cuisine", "n": "-X", "f": -4.7673, "u0": -1.6496, "u1": -1.0041, "y0": 0.0, "y1": 2.5}, {"wall": "cuisine_niche", "room": "cuisine", "n": "+Z", "f": -1.0011, "u0": -4.7643, "u1": -4.1189, "y0": 0.0, "y1": 2.5}, {"wall": "cuisine_partiel", "room": "cuisine", "n": "-X", "f": -4.1219, "u0": -1.0041, "u1": 0.2664, "y0": 0.0, "y1": 2.5}, {"wall": "cuisine_sud", "room": "cuisine", "n": "-Z", "f": 2.6302, "u0": -7.2541, "u1": -5.584, "y0": 0.0, "y1": 2.5}, {"wall": "cuisine_sud", "room": "cuisine", "n": "-Z", "f": 2.6302, "u0": -5.584, "u1": -4.6926, "y0": 2.15, "y1": 2.5}, {"wall": "cuisine_sud", "room": "cuisine", "n": "-Z", "f": 2.6302, "u0": -4.6926, "u1": -4.5389, "y0": 0.0, "y1": 2.5}, {"wall": "sejour_partiel", "room": "sejour", "n": "+X", "f": -4.0544, "u0": -1.6496, "u1": 0.2664, "y0": 0.0, "y1": 2.5}, {"wall": "sejour_partiel", "room": "sejour", "n": "+Z", "f": 0.2694, "u0": -4.1189, "u1": -4.0574, "y0": 0.0, "y1": 2.5}, {"wall": "sejour_nord", "room": "sejour", "n": "+Z", "f": -1.6466, "u0": -4.0574, "u1": -1.3525, "y0": 0.0, "y1": 2.5}, {"wall": "sejour_est", "room": "sejour", "n": "-X", "f": -1.3555, "u0": -1.6496, "u1": -1.5779, "y0": 0.0, "y1": 2.5}, {"wall": "sejour_est", "room": "sejour", "n": "-X", "f": -1.3555, "u0": -1.5779, "u1": -0.3893, "y0": 2.08, "y1": 2.5}, {"wall": "sejour_est", "room": "sejour", "n": "-X", "f": -1.3555, "u0": -0.3893, "u1": 2.6332, "y0": 0.0, "y1": 2.5}, {"wall": "sejour_sud", "room": "sejour", "n": "-Z", "f": 2.6302, "u0": -4.5389, "u1": -4.3852, "y0": 0.0, "y1": 2.5}, {"wall": "sejour_sud", "room": "sejour", "n": "-Z", "f": 2.6302, "u0": -4.3852, "u1": -2.5922, "y0": 2.15, "y1": 2.5}, {"wall": "sejour_sud", "room": "sejour", "n": "-Z", "f": 2.6302, "u0": -2.5922, "u1": -1.3525, "y0": 0.0, "y1": 2.5}, {"wall": "entree_ouest", "room": "entree", "n": "+X", "f": -0.7859, "u0": -3.791, "u1": -1.7213, "y0": 0.0, "y1": 2.5}, {"wall": "entree_nord", "room": "entree", "n": "+Z", "f": -3.788, "u0": -0.7889, "u1": -0.5123, "y0": 0.0, "y1": 2.5}, {"wall": "entree_nord", "room": "entree", "n": "+Z", "f": -3.788, "u0": -0.5123, "u1": 0.4508, "y0": 2.08, "y1": 2.5}, {"wall": "entree_nord", "room": "entree", "n": "+Z", "f": -3.788, "u0": 0.4508, "u1": 1.1783, "y0": 0.0, "y1": 2.5}, {"wall": "entree_est", "room": "entree", "n": "-X", "f": 1.1753, "u0": -3.791, "u1": -2.0492, "y0": 0.0, "y1": 2.5}, {"wall": "entree_est", "room": "entree", "n": "-Z", "f": -2.0522, "u0": 0.5225, "u1": 1.1783, "y0": 0.0, "y1": 2.5}, {"wall": "entree_est", "room": "entree", "n": "-X", "f": 0.5195, "u0": -2.0492, "u1": -1.7418, "y0": 0.0, "y1": 2.5}, {"wall": "dgt_nord", "room": "degagement", "n": "+Z", "f": -1.7183, "u0": 1.1783, "u1": 4.293, "y0": 0.0, "y1": 2.5}, {"wall": "dgt_ouest", "room": "degagement", "n": "+X", "f": -1.1855, "u0": -1.6496, "u1": -1.5779, "y0": 0.0, "y1": 2.5}, {"wall": "dgt_ouest", "room": "degagement", "n": "+X", "f": -1.1855, "u0": -1.5779, "u1": -0.666, "y0": 2.08, "y1": 2.5}, {"wall": "dgt_sud", "room": "degagement", "n": "-Z", "f": -0.669, "u0": -1.1885, "u1": -0.9836, "y0": 0.0, "y1": 2.5}, {"wall": "dgt_sud", "room": "degagement", "n": "-Z", "f": -0.669, "u0": -0.9836, "u1": -0.082, "y0": 2.08, "y1": 2.5}, {"wall": "dgt_sud", "room": "degagement", "n": "-Z", "f": -0.669, "u0": -0.082, "u1": 3.1148, "y0": 0.0, "y1": 2.5}, {"wall": "dgt_sud", "room": "degagement", "n": "+X", "f": 3.1178, "u0": -0.666, "u1": 0.3279, "y0": 2.08, "y1": 2.5}, {"wall": "dgt_sud", "room": "degagement", "n": "+X", "f": 3.1178, "u0": 0.3279, "u1": 0.7992, "y0": 0.0, "y1": 2.5}, {"wall": "dgt_sud", "room": "degagement", "n": "-Z", "f": 0.7962, "u0": 3.1148, "u1": 3.8934, "y0": 2.08, "y1": 2.5}, {"wall": "dgt_sud", "room": "degagement", "n": "-Z", "f": 0.7962, "u0": 3.8934, "u1": 4.3852, "y0": 0.0, "y1": 2.5}, {"wall": "dgt_est", "room": "degagement", "n": "-X", "f": 4.29, "u0": -1.7213, "u1": -0.4303, "y0": 0.0, "y1": 2.5}, {"wall": "dgt_est", "room": "degagement", "n": "-X", "f": 4.3822, "u0": -0.4303, "u1": -0.2152, "y0": 0.0, "y1": 2.5}, {"wall": "dgt_est", "room": "degagement", "n": "-X", "f": 4.3822, "u0": -0.2152, "u1": 0.6967, "y0": 2.08, "y1": 2.5}, {"wall": "dgt_est", "room": "degagement", "n": "-X", "f": 4.3822, "u0": 0.6967, "u1": 0.7992, "y0": 0.0, "y1": 2.5}, {"wall": "ch2_ouest", "room": "chambre2", "n": "+X", "f": -1.1855, "u0": -0.6045, "u1": -0.3893, "y0": 2.08, "y1": 2.5}, {"wall": "ch2_ouest", "room": "chambre2", "n": "+X", "f": -1.1855, "u0": -0.3893, "u1": 3.627, "y0": 0.0, "y1": 2.5}, {"wall": "ch2_nord", "room": "chambre2", "n": "+Z", "f": -0.6015, "u0": -1.1885, "u1": -0.9836, "y0": 0.0, "y1": 2.5}, {"wall": "ch2_nord", "room": "chambre2", "n": "+Z", "f": -0.6015, "u0": -0.9836, "u1": -0.082, "y0": 2.08, "y1": 2.5}, {"wall": "ch2_nord", "room": "chambre2", "n": "+Z", "f": -0.6015, "u0": -0.082, "u1": 1.2193, "y0": 0.0, "y1": 2.5}, {"wall": "ch2_est", "room": "chambre2", "n": "-X", "f": 1.2163, "u0": -0.6045, "u1": 3.627, "y0": 0.0, "y1": 2.5}, {"wall": "ch2_sud", "room": "chambre2", "n": "-Z", "f": 3.624, "u0": -1.1885, "u1": -0.082, "y0": 0.0, "y1": 2.5}, {"wall": "ch2_sud", "room": "chambre2", "n": "-Z", "f": 3.624, "u0": -0.082, "u1": 0.7992, "y0": 2.15, "y1": 2.5}, {"wall": "ch2_sud", "room": "chambre2", "n": "-Z", "f": 3.624, "u0": 0.7992, "u1": 1.2193, "y0": 0.0, "y1": 2.5}, {"wall": "wc_nord", "room": "wc", "n": "+Z", "f": -0.6015, "u0": 1.2807, "u1": 3.0533, "y0": 0.0, "y1": 2.5}, {"wall": "wc_ouest", "room": "wc", "n": "+X", "f": 1.2837, "u0": -0.6045, "u1": 0.0, "y0": 0.0, "y1": 2.5}, {"wall": "wc_ouest", "room": "wc", "n": "-Z", "f": -0.003, "u0": 1.2807, "u1": 1.6803, "y0": 0.0, "y1": 2.5}, {"wall": "wc_ouest", "room": "wc", "n": "+X", "f": 1.6833, "u0": 0.0, "u1": 0.7992, "y0": 0.0, "y1": 2.5}, {"wall": "wc_sud", "room": "wc", "n": "-Z", "f": 0.7962, "u0": 1.6803, "u1": 3.0533, "y0": 0.0, "y1": 2.5}, {"wall": "wc_est", "room": "wc", "n": "-X", "f": 3.0503, "u0": -0.6045, "u1": 0.3279, "y0": 2.08, "y1": 2.5}, {"wall": "wc_est", "room": "wc", "n": "-X", "f": 3.0503, "u0": 0.3279, "u1": 0.7992, "y0": 0.0, "y1": 2.5}, {"wall": "sdb_ouest", "room": "sdb", "n": "+X", "f": 1.2837, "u0": 1.332, "u1": 3.0225, "y0": 0.0, "y1": 2.5}, {"wall": "sdb_ouest", "room": "sdb", "n": "+Z", "f": 1.335, "u0": 1.2807, "u1": 1.6803, "y0": 0.0, "y1": 2.5}, {"wall": "sdb_ouest", "room": "sdb", "n": "+X", "f": 1.6833, "u0": 0.8607, "u1": 1.332, "y0": 0.0, "y1": 2.5}, {"wall": "sdb_nord", "room": "sdb", "n": "+Z", "f": 0.8637, "u0": 1.6803, "u1": 3.1148, "y0": 0.0, "y1": 2.5}, {"wall": "sdb_nord", "room": "sdb", "n": "+Z", "f": 0.8637, "u0": 3.1148, "u1": 3.8934, "y0": 2.08, "y1": 2.5}, {"wall": "sdb_nord", "room": "sdb", "n": "+Z", "f": 0.8637, "u0": 3.8934, "u1": 4.0676, "y0": 0.0, "y1": 2.5}, {"wall": "sdb_est", "room": "sdb", "n": "-X", "f": 4.0646, "u0": 0.8607, "u1": 2.623, "y0": 0.0, "y1": 2.5}, {"wall": "sdb_sud", "room": "sdb", "n": "-Z", "f": 3.0195, "u0": 1.2807, "u1": 1.9672, "y0": 0.0, "y1": 2.5}, {"wall": "sdb_sud", "room": "sdb", "n": "+X", "f": 1.9702, "u0": 3.0225, "u1": 3.627, "y0": 0.0, "y1": 2.5}, {"wall": "sdb_sud", "room": "sdb", "n": "-Z", "f": 3.624, "u0": 1.9672, "u1": 2.1209, "y0": 0.0, "y1": 2.5}, {"wall": "sdb_sud", "room": "sdb", "n": "-Z", "f": 3.624, "u0": 2.1209, "u1": 3.002, "y0": 0.0, "y1": 0.9}, {"wall": "sdb_sud", "room": "sdb", "n": "-Z", "f": 3.624, "u0": 2.1209, "u1": 3.002, "y0": 2.15, "y1": 2.5}, {"wall": "sdb_sud", "room": "sdb", "n": "-Z", "f": 3.624, "u0": 3.002, "u1": 3.4221, "y0": 0.0, "y1": 2.5}, {"wall": "sdb_sud", "room": "sdb", "n": "-X", "f": 3.4191, "u0": 2.623, "u1": 3.627, "y0": 0.0, "y1": 2.5}, {"wall": "sdb_sud", "room": "sdb", "n": "-Z", "f": 2.62, "u0": 3.4221, "u1": 4.0676, "y0": 0.0, "y1": 2.5}, {"wall": "ch1_nord", "room": "chambre1", "n": "+Z", "f": -0.4273, "u0": 4.4467, "u1": 7.2336, "y0": 0.0, "y1": 2.5}, {"wall": "ch1_est", "room": "chambre1", "n": "-X", "f": 7.2306, "u0": -0.4303, "u1": -0.1844, "y0": 0.0, "y1": 2.5}, {"wall": "ch1_est", "room": "chambre1", "n": "-X", "f": 7.2306, "u0": -0.1844, "u1": 0.6967, "y0": 0.0, "y1": 0.9}, {"wall": "ch1_est", "room": "chambre1", "n": "-X", "f": 7.2306, "u0": -0.1844, "u1": 0.6967, "y0": 2.15, "y1": 2.5}, {"wall": "ch1_est", "room": "chambre1", "n": "-X", "f": 7.2306, "u0": 0.6967, "u1": 3.627, "y0": 0.0, "y1": 2.5}, {"wall": "ch1_sud", "room": "chambre1", "n": "-Z", "f": 3.624, "u0": 4.1189, "u1": 4.2828, "y0": 0.0, "y1": 2.5}, {"wall": "ch1_sud", "room": "chambre1", "n": "-Z", "f": 3.624, "u0": 4.2828, "u1": 5.2254, "y0": 2.15, "y1": 2.5}, {"wall": "ch1_sud", "room": "chambre1", "n": "-Z", "f": 3.624, "u0": 5.2254, "u1": 7.2336, "y0": 0.0, "y1": 2.5}, {"wall": "ch1_ouest", "room": "chambre1", "n": "+X", "f": 4.4497, "u0": -0.4303, "u1": -0.2152, "y0": 0.0, "y1": 2.5}, {"wall": "ch1_ouest", "room": "chambre1", "n": "+X", "f": 4.4497, "u0": -0.2152, "u1": 0.6967, "y0": 2.08, "y1": 2.5}, {"wall": "ch1_ouest", "room": "chambre1", "n": "+X", "f": 4.4497, "u0": 0.6967, "u1": 0.8607, "y0": 0.0, "y1": 2.5}, {"wall": "ch1_ouest", "room": "chambre1", "n": "+Z", "f": 0.8637, "u0": 4.1189, "u1": 4.4467, "y0": 0.0, "y1": 2.5}, {"wall": "ch1_ouest", "room": "chambre1", "n": "+X", "f": 4.1219, "u0": 0.8607, "u1": 3.627, "y0": 0.0, "y1": 2.5}];
@@ -1602,12 +1787,14 @@
         -((e.clientY - rect.top) / rect.height) * 2 + 1
       );
       raycaster.setFromCamera(ndc, camera);
-      const targets = [...finishGroup.children];
+      const targets = [...placedGroup.children, ...finishGroup.children];
       if (furnitureGroup.visible) targets.push(...furnitureGroup.children);
-      const hits = raycaster.intersectObjects(targets, false);
+      const hits = raycaster.intersectObjects(targets, true);
       if (hits.length > 0) {
         const obj = hits[0].object;
-        if (obj.userData.furnId) {
+        if (obj.userData.decoUid) {
+          selectDecoObject(obj.userData.decoUid);
+        } else if (obj.userData.furnId) {
           selectFurniture(obj.userData.furnId);
         } else if (obj.userData.wallId) {
           selectWall(obj.userData.wallId);
@@ -1720,6 +1907,1001 @@
     }
 
     
+
+    // =========================================================================
+    // ROOM ENVIRONMENT FOR REALISTIC MIRRORS & GLOSSY SURFACES
+    // =========================================================================
+    const pmremGenerator = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmremGenerator.fromScene(new RoomEnvironment(), 0.04).texture;
+    scene.environmentIntensity = 0.32;
+
+    // =========================================================================
+    // CURATED ARTWORKS & WALL PAINTINGS (Procedural Canvas Art + Custom Upload)
+    // =========================================================================
+    const ARTWORKS = [
+      { id: "bauhaus", name: "Bauhaus Géométrique" },
+      { id: "matisse", name: "Lignes Matisse" },
+      { id: "terracotta", name: "Soleil Terracotta" },
+      { id: "klein", name: "Vague Bleu Klein" },
+      { id: "botanique", name: "Calathea Botanique" },
+      { id: "arches", name: "Arcs Minimalistes" },
+      { id: "pop", name: "Pop Colorblock" },
+      { id: "rothko", name: "Dégradé Rothko" }
+    ];
+
+    const artworkDataUrls = {};
+    const artworkTextures = {};
+
+    function generateArtworkCanvas(artId) {
+      const W = 384, H = 512;
+      const cv = document.createElement("canvas");
+      cv.width = W; cv.height = H;
+      const ctx = cv.getContext("2d");
+
+      if (artId === "bauhaus") {
+        ctx.fillStyle = "#f4efe6"; ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = "#d95d39"; ctx.beginPath(); ctx.arc(150, 175, 95, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#1d3557"; ctx.fillRect(60, 290, 150, 160);
+        ctx.fillStyle = "#e9c46a"; ctx.beginPath(); ctx.moveTo(210, 280); ctx.lineTo(340, 450); ctx.lineTo(180, 450); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = "#111827"; ctx.lineWidth = 10; ctx.beginPath(); ctx.moveTo(45, 70); ctx.lineTo(340, 70); ctx.stroke();
+      } else if (artId === "matisse") {
+        ctx.fillStyle = "#f7f3eb"; ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = "#2b4c7e";
+        ctx.beginPath(); ctx.ellipse(192, 260, 105, 165, -0.15, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "#f7f3eb"; ctx.lineWidth = 10;
+        ctx.beginPath(); ctx.moveTo(130, 140); ctx.quadraticCurveTo(240, 210, 145, 300); ctx.quadraticCurveTo(235, 360, 180, 420); ctx.stroke();
+        ctx.fillStyle = "#d97757"; ctx.beginPath(); ctx.arc(280, 110, 40, 0, Math.PI * 2); ctx.fill();
+      } else if (artId === "terracotta") {
+        const g = ctx.createLinearGradient(0, 0, 0, H);
+        g.addColorStop(0, "#f5e6d3"); g.addColorStop(1, "#e6b89c");
+        ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = "#c85a32"; ctx.beginPath(); ctx.arc(192, 200, 88, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#7a3b2e";
+        ctx.beginPath(); ctx.moveTo(0, 380); ctx.quadraticCurveTo(120, 290, 250, 360); ctx.quadraticCurveTo(330, 320, W, 350); ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.closePath(); ctx.fill();
+      } else if (artId === "klein") {
+        ctx.fillStyle = "#f5f5f4"; ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = "#002fa7";
+        ctx.beginPath();
+        ctx.moveTo(40, 120);
+        ctx.bezierCurveTo(160, 40, 260, 200, 344, 110);
+        ctx.lineTo(344, 420);
+        ctx.bezierCurveTo(240, 470, 120, 370, 40, 430);
+        ctx.closePath(); ctx.fill();
+      } else if (artId === "botanique") {
+        ctx.fillStyle = "#ebe6dc"; ctx.fillRect(0, 0, W, H);
+        ctx.strokeStyle = "#2d4a3e"; ctx.lineWidth = 6;
+        ctx.beginPath(); ctx.moveTo(192, 460); ctx.quadraticCurveTo(185, 250, 192, 80); ctx.stroke();
+        ctx.fillStyle = "#3a6b54";
+        for (let i = 0; i < 6; i++) {
+          const y = 130 + i * 52, dir = i % 2 === 0 ? 1 : -1;
+          ctx.save(); ctx.translate(192, y); ctx.rotate(dir * 0.55);
+          ctx.beginPath(); ctx.ellipse(dir * 65, 0, 72, 26, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        }
+      } else if (artId === "arches") {
+        ctx.fillStyle = "#f2ece1"; ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = "#355070"; ctx.beginPath(); ctx.arc(192, 290, 130, Math.PI, 0); ctx.lineTo(322, 450); ctx.lineTo(62, 450); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "#e56b6f"; ctx.beginPath(); ctx.arc(192, 320, 82, Math.PI, 0); ctx.lineTo(274, 450); ctx.lineTo(110, 450); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "#eaac8b"; ctx.beginPath(); ctx.arc(192, 125, 36, 0, Math.PI * 2); ctx.fill();
+      } else if (artId === "pop") {
+        ctx.fillStyle = "#ffbe0b"; ctx.fillRect(0, 0, W/2, H/2);
+        ctx.fillStyle = "#ff006e"; ctx.fillRect(W/2, 0, W/2, H/2);
+        ctx.fillStyle = "#3a86ff"; ctx.fillRect(0, H/2, W/2, H/2);
+        ctx.fillStyle = "#8338ec"; ctx.fillRect(W/2, H/2, W/2, H/2);
+        ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.arc(W/2, H/2, 95, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#111827"; ctx.beginPath(); ctx.arc(W/2, H/2, 48, 0, Math.PI * 2); ctx.fill();
+      } else {
+        const g = ctx.createLinearGradient(0, 0, 0, H);
+        g.addColorStop(0, "#1d3557"); g.addColorStop(0.42, "#457b9d"); g.addColorStop(0.65, "#e63946"); g.addColorStop(1, "#f4a261");
+        ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = "rgba(255,255,255,0.08)";
+        ctx.fillRect(28, 30, W - 56, 175);
+        ctx.fillRect(28, 230, W - 56, 240);
+      }
+      return cv;
+    }
+
+    for (const a of ARTWORKS) {
+      const cv = generateArtworkCanvas(a.id);
+      artworkDataUrls[a.id] = cv.toDataURL("image/jpeg", 0.86);
+      const tex = new THREE.CanvasTexture(cv);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      artworkTextures[a.id] = tex;
+    }
+
+    const customTextureCache = {};
+    function getArtTexture(artId, customImg) {
+      if (customImg) {
+        if (!customTextureCache[customImg]) {
+          const img = new Image();
+          const tex = new THREE.Texture(img);
+          tex.colorSpace = THREE.SRGBColorSpace;
+          img.onload = () => { tex.needsUpdate = true; };
+          img.src = customImg;
+          customTextureCache[customImg] = tex;
+        }
+        return customTextureCache[customImg];
+      }
+      return artworkTextures[artId] || artworkTextures.bauhaus;
+    }
+
+    // =========================================================================
+    // FULL 3D CATALOG CONVERTED FROM C:\Users\g.kalusevi\Desktop\decoration
+    // =========================================================================
+    const DECO_CATALOG = [
+      // Assises & Lits
+      { type: "sofa_togo",      cat: "assises",  name: "Canapé Togo (3 pl.)",     sub: "Plissé bas iconique",      c1: "#3f6239", c2: "#243b20", wall: false },
+      { type: "sofa_bubble",    cat: "assises",  name: "Canapé Bubble",           sub: "Bouclé matelassé",         c1: "#e05a2b", c2: "#b5421b", wall: false },
+      { type: "chair_bubble",   cat: "assises",  name: "Fauteuil Bubble",         sub: "Fauteuil sphères",         c1: "#a3b829", c2: "#7d8f1b", wall: false },
+      { type: "sofa_serpent",   cat: "assises",  name: "Canapé Serpentin",        sub: "Canapé sinueux Infinito",  c1: "#245c50", c2: "#163d34", wall: false },
+      { type: "chair_petal",    cat: "assises",  name: "Fauteuil Fleur / Pétale", sub: "Dossier coquille",         c1: "#b89cc8", c2: "#d4af37", wall: false },
+      { type: "chair_mid",      cat: "assises",  name: "Fauteuil Kaki & Bois",    sub: "Structure chêne",          c1: "#6b705c", c2: "#7f5539", wall: false },
+      { type: "pouf_knot",      cat: "assises",  name: "Pouf Boule / Nœud",       sub: "Coussin sculpté",          c1: "#6b7f5a", c2: "#4d5e40", wall: false },
+      { type: "bed_bubble",     cat: "assises",  name: "Lit Bubble Double",       sub: "Tête & cadre bouclé",      c1: "#ece8df", c2: "#d4cfc4", wall: false },
+
+      // Meubles TV, Buffets, Étagères & Tables
+      { type: "buffet_pill",    cat: "meubles",  name: "Buffet Pill 4 portes",    sub: "Laqué arrondi & tubes",    c1: "#581c26", c2: "#cbd5e1", wall: false },
+      { type: "buffet_drawers", cat: "meubles",  name: "Buffet Tiroirs Bois",     sub: "Coque blanche rétro",      c1: "#f3efe6", c2: "#9c6644", wall: false },
+      { type: "tv_walnut",      cat: "meubles",  name: "Meuble TV Noyer",         sub: "Arrondi mid-century",      c1: "#6e472b", c2: "#9c704d", wall: false },
+      { type: "tv_pill",        cat: "meubles",  name: "Console TV Pilule",       sub: "Arrondi ouvert couleur",   c1: "#f59e0b", c2: "#78350f", wall: false },
+      { type: "tv_hublots",     cat: "meubles",  name: "Enfilade Hublots",        sub: "Niches ovales rétro",      c1: "#047857", c2: "#064e3b", wall: false },
+      { type: "tv_floating",    cat: "meubles",  name: "Meuble TV Suspendu",      sub: "Épuré blanc/marbre",       c1: "#f5f4f0", c2: "#cbd5e1", wall: true, defaultY: 0.42 },
+      { type: "shelf_wave",     cat: "meubles",  name: "Étagère Vague Sculptée",  sub: "Bibliothèque sinueuse",    c1: "#1d4ed8", c2: "#fcd34d", wall: false },
+      { type: "shelf_plants",   cat: "meubles",  name: "Étagère Escalier Bois",   sub: "Support multi-plantes",    c1: "#b08968", c2: "#7f5539", wall: false },
+      { type: "table_tiles",    cat: "meubles",  name: "Table Basse Carrelée",    sub: "Zellige / Grille joints",  c1: "#2d5a4c", c2: "#e5e7eb", wall: false },
+      { type: "cube_tiles",     cat: "meubles",  name: "Cube / Chevet Carrelé",   sub: "Tour carrelée à niche",    c1: "#991b1b", c2: "#e5e7eb", wall: false },
+      { type: "table_glass",    cat: "meubles",  name: "Table Verre & Chrome",    sub: "Double plateau Bauhaus",   c1: "#1f2937", c2: "#d1d5db", wall: false },
+      { type: "table_stacked",  cat: "meubles",  name: "Chevet Empilé Laqué",     sub: "2 coussins brillants",     c1: "#8b3a1a", c2: "#fde68a", wall: false },
+      { type: "table_twist",    cat: "meubles",  name: "Table Torsadée / Ruban",  sub: "Sculpture d'appoint",      c1: "#1d4ed8", c2: "#1e3a8a", wall: false },
+      { type: "fridge_design",  cat: "meubles",  name: "Frigo Design 4 Portes",   sub: "Inox ou Noir mat",         c1: "#1f2429", c2: "#94a3b8", wall: false },
+
+      // Luminaires
+      { type: "lamp_mushroom",  cat: "lampes",   name: "Lampe Champignon",        sub: "Icône dôme rétro",         c1: "#ea580c", c2: "#fff3d6", wall: false },
+      { type: "lamp_snake",     cat: "lampes",   name: "Lampadaire Serpent",      sub: "Pied ondulé & globe",      c1: "#be123c", c2: "#fff7e6", wall: false },
+      { type: "lamp_pleated",   cat: "lampes",   name: "Lampe Plissée & Boule",   sub: "Abat-jour plissé",         c1: "#1d4ed8", c2: "#f5f0e6", wall: false },
+      { type: "lamp_figure",    cat: "lampes",   name: "Lampe Figurine",          sub: "Personnage assis",         c1: "#64748b", c2: "#94a3b8", wall: false },
+      { type: "lamp_hands",     cat: "lampes",   name: "Lampe Mains & Lune",      sub: "Buste sculpté & globe",    c1: "#991b1b", c2: "#fffbeb", wall: false },
+      { type: "lamp_u_tube",    cat: "lampes",   name: "Lampe Tube U & Globe",    sub: "Sculpture tube néon",      c1: "#ca8a04", c2: "#fef3c7", wall: false },
+      { type: "lamp_pendant",   cat: "lampes",   name: "Suspension Soucoupe",     sub: "Plafonnier dôme",          c1: "#3b82f6", c2: "#fffbeb", wall: false, defaultY: 1.95 },
+
+      // Plantes, Tapis & Horloges
+      { type: "plant_monstera", cat: "plantes",  name: "Monstera en pot",         sub: "Grandes feuilles découpées", c1: "#2d6a4f", c2: "#f4f1ea", wall: false },
+      { type: "plant_calathea", cat: "plantes",  name: "Calathea en pot",         sub: "Feuillage touffu",         c1: "#40916c", c2: "#e5dfd5", wall: false },
+      { type: "plant_dracaena", cat: "plantes",  name: "Dracaena / Palmier",      sub: "Grande plante haute",      c1: "#386641", c2: "#d6ccc2", wall: false },
+      { type: "plant_fern",     cat: "plantes",  name: "Fougère sur Tabouret",    sub: "Tabouret bois + pot",      c1: "#52b788", c2: "#a3754f", wall: false },
+      { type: "plant_cactus",   cat: "plantes",  name: "Cactus Sculptural",       sub: "Cactus ramifié en pot",    c1: "#606c38", c2: "#dda15e", wall: false },
+      { type: "rug_wavy",       cat: "plantes",  name: "Tapis Vagues Tufté",      sub: "Motif vagues bicolore",    c1: "#143d2d", c2: "#ebe3d5", wall: false },
+      { type: "rug_berbere",    cat: "plantes",  name: "Tapis Losanges",          sub: "Texturé à franges",        c1: "#d95d16", c2: "#f5efe6", wall: false },
+
+      // Miroirs muraux
+      { type: "mirror_wavy",    cat: "miroirs",  name: "Miroir Vague Organique",  sub: "Grand miroir sur pied/mur",c1: "#6e472b", c2: "#eaf2f8", wall: true, defaultY: 0.08 },
+      { type: "mirror_bubble",  cat: "miroirs",  name: "Miroir Nuage / Bulles",   sub: "Cadre boules matelassé",   c1: "#93c5fd", c2: "#eaf2f8", wall: true, defaultY: 0.25 },
+      { type: "mirror_arch",    cat: "miroirs",  name: "Miroir Arche Haut",       sub: "Cadre arche arrondi",      c1: "#848c32", c2: "#eaf2f8", wall: true, defaultY: 0.05 },
+      { type: "mirror_pill",    cat: "miroirs",  name: "Miroir Pilule Glossy",    sub: "Double boudin brillant",   c1: "#eab308", c2: "#eaf2f8", wall: true, defaultY: 0.70 },
+      { type: "mirror_round",   cat: "miroirs",  name: "Miroir Rond Minimal",     sub: "Cadre fin laiton/noir",    c1: "#1f2937", c2: "#eaf2f8", wall: true, defaultY: 1.05 },
+
+      // Tableaux, Images, TV & Horloges murales
+      { type: "art_frame",      cat: "tableaux", name: "Tableau Encadré (Portrait)", sub: "Œuvre au choix ou image", c1: "#1e293b", c2: "#f8fafc", wall: true, defaultY: 1.15, isArt: true },
+      { type: "art_landscape",  cat: "tableaux", name: "Grand Tableau Paysage",   sub: "Format horizontal large",  c1: "#7f5539", c2: "#f8fafc", wall: true, defaultY: 1.25, isArt: true },
+      { type: "art_triptych",   cat: "tableaux", name: "Triptyque Mural (×3)",    sub: "3 cadres assortis",        c1: "#111827", c2: "#f8fafc", wall: true, defaultY: 1.20, isArt: true },
+      { type: "tv_wall",        cat: "tableaux", name: "TV Écran Plat Mural",     sub: "Écran 55\" ultra-fin",     c1: "#111827", c2: "#1e293b", wall: true, defaultY: 1.05 },
+      { type: "clock_dali",     cat: "tableaux", name: "Horloge Fondue (Chrome)", sub: "Horloge murale souple",    c1: "#d1d5db", c2: "#b91c1c", wall: true, defaultY: 1.45 },
+      { type: "clock_tri",      cat: "tableaux", name: "Horloge Rétro Triangle",  sub: "Horloge murale design",    c1: "#b91c1c", c2: "#f8fafc", wall: true, defaultY: 1.45 }
+    ];
+
+    const CATALOG_MAP = Object.fromEntries(DECO_CATALOG.map(c => [c.type, c]));
+
+    // Helper geometries for sculpted 3D objects
+    function makeExtrudedRectHole(w, h, r, depth, holeW, holeH, holeR) {
+      function roundedRectPath(sh, x, y, rw, rh, rad) {
+        const rr = Math.min(rad, rw/2 - 0.002, rh/2 - 0.002);
+        sh.moveTo(x + rr, y);
+        sh.lineTo(x + rw - rr, y);
+        sh.quadraticCurveTo(x + rw, y, x + rw, y + rr);
+        sh.lineTo(x + rw, y + rh - rr);
+        sh.quadraticCurveTo(x + rw, y + rh, x + rw - rr, y + rh);
+        sh.lineTo(x + rr, y + rh);
+        sh.quadraticCurveTo(x, y + rh, x, y + rh - rr);
+        sh.lineTo(x, y + rr);
+        sh.quadraticCurveTo(x, y, x + rr, y);
+      }
+      const shape = new THREE.Shape();
+      roundedRectPath(shape, -w/2, 0, w, h, r);
+      if (holeW > 0 && holeH > 0) {
+        const hole = new THREE.Path();
+        roundedRectPath(hole, -holeW/2, (h - holeH)/2, holeW, holeH, holeR);
+        shape.holes.push(hole);
+      }
+      return new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: true, bevelThickness: 0.012, bevelSize: 0.012, bevelSegments: 3 });
+    }
+
+    function makeWavyMirrorShape(w, h, inner = false) {
+      const sh = inner ? new THREE.Path() : new THREE.Shape();
+      const hw = w/2, hh = h/2;
+      const pts = [];
+      const steps = 48;
+      for (let i = 0; i < steps; i++) {
+        const a = (i / steps) * Math.PI * 2;
+        const wave = 1 + 0.10 * Math.sin(a * 3 + 0.5) + 0.06 * Math.cos(a * 5);
+        pts.push(new THREE.Vector2(Math.cos(a) * hw * wave, Math.sin(a) * hh * (1 + 0.04 * Math.sin(a * 2)) + hh));
+      }
+      sh.moveTo(pts[0].x, pts[0].y);
+      for (let i = 1; i < pts.length; i++) sh.lineTo(pts[i].x, pts[i].y);
+      sh.closePath();
+      return sh;
+    }
+
+    function buildTileTexture(c1Hex, c2Hex, cols = 6, rows = 4) {
+      const cv = document.createElement("canvas");
+      cv.width = 256; cv.height = 256;
+      const ctx = cv.getContext("2d");
+      ctx.fillStyle = c2Hex; ctx.fillRect(0, 0, 256, 256);
+      const tw = 256 / cols, th = 256 / rows;
+      ctx.fillStyle = c1Hex;
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          ctx.fillRect(c * tw + 3, r * th + 3, tw - 6, th - 6);
+        }
+      }
+      const t = new THREE.CanvasTexture(cv);
+      t.colorSpace = THREE.SRGBColorSpace;
+      return t;
+    }
+
+    function buildRugTexture(type, c1Hex, c2Hex) {
+      const cv = document.createElement("canvas");
+      cv.width = 512; cv.height = 512;
+      const ctx = cv.getContext("2d");
+      ctx.fillStyle = c1Hex; ctx.fillRect(0, 0, 512, 512);
+      if (type === "rug_wavy") {
+        ctx.strokeStyle = c2Hex; ctx.lineWidth = 42; ctx.lineCap = "round";
+        for (let i = -1; i <= 4; i++) {
+          ctx.beginPath();
+          const x0 = i * 130;
+          ctx.moveTo(x0, -20);
+          ctx.bezierCurveTo(x0 + 95, 130, x0 - 95, 360, x0 + 40, 530);
+          ctx.stroke();
+        }
+      } else {
+        ctx.strokeStyle = c2Hex; ctx.lineWidth = 10;
+        const step = 128;
+        for (let y = -step; y <= 512 + step; y += step) {
+          for (let x = -step; x <= 512 + step; x += step) {
+            ctx.beginPath();
+            ctx.moveTo(x, y - step/2); ctx.lineTo(x + step/2, y);
+            ctx.lineTo(x, y + step/2); ctx.lineTo(x - step/2, y); ctx.closePath();
+            ctx.stroke();
+          }
+        }
+      }
+      const t = new THREE.CanvasTexture(cv);
+      t.colorSpace = THREE.SRGBColorSpace;
+      return t;
+    }
+
+    function buildDecoMeshGroup(itemState) {
+      const { type, c1, c2, artId, customImg } = itemState;
+      const grp = new THREE.Group();
+      const mat1 = new THREE.MeshStandardMaterial({ color: c1, roughness: 0.55, metalness: 0.05 });
+      const mat2 = new THREE.MeshStandardMaterial({ color: c2, roughness: 0.45, metalness: 0.15 });
+      const mirrorMat = new THREE.MeshStandardMaterial({ color: c2 || "#eaf2f8", metalness: 0.96, roughness: 0.04, envMapIntensity: 1.55 });
+      const glowMat = new THREE.MeshStandardMaterial({ color: c2 || "#fff7e0", emissive: c2 || "#ffd99a", emissiveIntensity: 1.25, roughness: 0.25 });
+      const darkGlass = new THREE.MeshStandardMaterial({ color: "#0b0e14", roughness: 0.12, metalness: 0.75 });
+
+      const addBox = (w, h, d, x, y, z, m = mat1) => {
+        const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
+        mesh.position.set(x, y, z); mesh.castShadow = true; mesh.receiveShadow = true;
+        grp.add(mesh); return mesh;
+      };
+      const addCyl = (rt, rb, h, x, y, z, m = mat1, seg = 20) => {
+        const mesh = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), m);
+        mesh.position.set(x, y, z); mesh.castShadow = true; mesh.receiveShadow = true;
+        grp.add(mesh); return mesh;
+      };
+      const addSph = (r, x, y, z, sx = 1, sy = 1, sz = 1, m = mat1) => {
+        const mesh = new THREE.Mesh(new THREE.SphereGeometry(r, 18, 14), m);
+        mesh.scale.set(sx, sy, sz);
+        mesh.position.set(x, y, z); mesh.castShadow = true; mesh.receiveShadow = true;
+        grp.add(mesh); return mesh;
+      };
+
+      if (type === "sofa_togo") {
+        mat1.roughness = 0.85;
+        for (let i = 0; i < 6; i++) {
+          const x = -0.72 + i * 0.288;
+          addSph(0.16, x, 0.14, 0.18, 0.98, 0.82, 1.55, mat1);
+          addSph(0.155, x, 0.26, -0.05, 0.98, 0.85, 1.45, mat1);
+          addSph(0.15, x, 0.44, -0.24, 0.96, 1.15, 0.95, mat1);
+          addSph(0.135, x, 0.62, -0.34, 0.95, 0.95, 0.85, mat1);
+        }
+        addBox(1.75, 0.08, 0.92, 0, 0.04, 0.0, mat2);
+      } else if (type === "sofa_bubble" || type === "chair_bubble") {
+        mat1.roughness = 0.92;
+        const cols = type === "sofa_bubble" ? 6 : 3;
+        const w = type === "sofa_bubble" ? 1.90 : 0.98;
+        const r = (w / cols) * 0.56;
+        for (let c = 0; c < cols; c++) {
+          const x = -w/2 + r + c * ((w - 2*r) / Math.max(1, cols - 1));
+          for (let row = 0; row < 3; row++) {
+            addSph(r, x, 0.18 + (row === 0 ? 0.04 : 0), -0.30 + row * 0.28, 1.0, 0.85, 1.0, mat1);
+          }
+          addSph(r * 0.95, x, 0.46, -0.36, 1.0, 1.05, 0.9, mat1);
+          addSph(r * 0.85, x, 0.64, -0.38, 1.0, 0.95, 0.8, mat1);
+        }
+        // Armrest bubbles
+        for (const sx of [-1, 1]) {
+          addSph(r * 0.95, sx * (w/2 + r*0.25), 0.36, 0.0, 0.85, 1.1, 1.6, mat1);
+        }
+      } else if (type === "sofa_serpent") {
+        mat1.roughness = 0.86;
+        for (let i = 0; i < 12; i++) {
+          const t = i / 11;
+          const x = -1.1 + t * 2.2;
+          const z = Math.sin(t * Math.PI * 2) * 0.28;
+          addCyl(0.24, 0.24, 0.38, x, 0.19, z, mat1, 16);
+          addCyl(0.14, 0.16, 0.36, x, 0.52, z - Math.cos(t * Math.PI * 2) * 0.14, mat1, 14);
+        }
+      } else if (type === "chair_petal") {
+        mat1.roughness = 0.85; mat2.metalness = 0.7; mat2.roughness = 0.25;
+        addCyl(0.32, 0.30, 0.14, 0, 0.36, 0.05, mat1, 24);
+        addCyl(0.04, 0.04, 0.30, 0, 0.15, 0, mat2, 12);
+        addCyl(0.24, 0.26, 0.03, 0, 0.015, 0, mat2, 24);
+        for (let i = -2; i <= 2; i++) {
+          const a = i * 0.38;
+          const p = addSph(0.14, Math.sin(a) * 0.28, 0.60, -Math.cos(a) * 0.24, 1.0, 1.8, 0.55, mat1);
+          p.rotation.y = -a;
+        }
+      } else if (type === "chair_mid") {
+        mat1.roughness = 0.88; mat2.roughness = 0.58;
+        addBox(0.64, 0.14, 0.62, 0, 0.38, 0.02, mat1);
+        const back = addBox(0.62, 0.42, 0.12, 0, 0.62, -0.25, mat1);
+        back.rotation.x = -0.18;
+        for (const sx of [-0.34, 0.34]) {
+          addBox(0.05, 0.48, 0.05, sx, 0.24, 0.28, mat2);
+          addBox(0.05, 0.56, 0.05, sx, 0.28, -0.28, mat2);
+          addBox(0.06, 0.04, 0.64, sx, 0.54, 0, mat2);
+        }
+      } else if (type === "pouf_knot") {
+        mat1.roughness = 0.9;
+        const tor = new THREE.Mesh(new THREE.TorusKnotGeometry(0.18, 0.075, 48, 12, 2, 3), mat1);
+        tor.position.y = 0.24; tor.castShadow = true; grp.add(tor);
+      } else if (type === "bed_bubble") {
+        mat1.roughness = 0.90; mat2.roughness = 0.85;
+        addBox(1.86, 0.26, 2.08, 0, 0.13, 0, mat1);
+        addBox(1.64, 0.22, 1.94, 0, 0.34, 0.04, mat2);
+        // Bubble headboard
+        for (let r = 0; r < 2; r++) {
+          for (let c = 0; c < 6; c++) {
+            addSph(0.16, -0.80 + c * 0.32, 0.52 + r * 0.30, -0.98, 1.0, 0.92, 0.65, mat1);
+          }
+        }
+        // Pillows
+        addBox(0.62, 0.11, 0.36, -0.40, 0.49, -0.68, mat1);
+        addBox(0.62, 0.11, 0.36, 0.40, 0.49, -0.68, mat1);
+      } else if (type === "buffet_pill") {
+        mat1.roughness = 0.22; mat2.metalness = 0.85; mat2.roughness = 0.2;
+        addBox(1.75, 0.52, 0.44, 0, 0.44, 0, mat1);
+        for (const sx of [-0.72, 0.72]) {
+          addCyl(0.22, 0.22, 0.52, sx, 0.44, 0, mat1, 20);
+          addCyl(0.018, 0.018, 0.18, sx, 0.09, 0.15, mat2, 12);
+          addCyl(0.018, 0.018, 0.18, sx, 0.09, -0.15, mat2, 12);
+        }
+        addBox(1.50, 0.036, 0.36, 0, 0.16, 0, mat2);
+        for (let i = 0; i < 4; i++) {
+          addBox(0.39, 0.44, 0.03, -0.63 + i * 0.42, 0.44, 0.23, mat1);
+        }
+      } else if (type === "buffet_drawers") {
+        mat1.roughness = 0.35; mat2.roughness = 0.6;
+        addBox(1.55, 0.64, 0.46, 0, 0.46, 0, mat1);
+        for (const sx of [-0.65, 0.65]) addCyl(0.025, 0.018, 0.16, sx, 0.08, 0.15, mat2);
+        for (let r = 0; r < 3; r++) {
+          for (let c = 0; c < 4; c++) {
+            addBox(0.32, 0.16, 0.03, -0.52 + c * 0.35, 0.28 + r * 0.18, 0.235, mat2);
+          }
+        }
+      } else if (type === "tv_walnut") {
+        mat1.roughness = 0.58; mat2.roughness = 0.48;
+        addBox(1.70, 0.32, 0.42, 0, 0.34, 0, mat1);
+        for (const sx of [-0.74, 0.74]) {
+          addCyl(0.21, 0.21, 0.32, sx, 0.34, 0, mat1, 18);
+          addCyl(0.02, 0.012, 0.18, sx, 0.09, 0.14, mat1);
+          addCyl(0.02, 0.012, 0.18, sx, 0.09, -0.14, mat1);
+        }
+        addBox(0.54, 0.24, 0.02, 0, 0.34, 0.215, mat2);
+      } else if (type === "tv_pill") {
+        mat1.roughness = 0.35; mat2.roughness = 0.6;
+        addBox(1.60, 0.06, 0.42, 0, 0.40, 0, mat1);
+        addBox(1.60, 0.06, 0.42, 0, 0.08, 0, mat1);
+        for (const sx of [-0.80, 0.80]) addCyl(0.21, 0.21, 0.38, sx, 0.24, 0, mat1, 20);
+        addBox(0.05, 0.28, 0.38, -0.25, 0.24, 0, mat1);
+        addBox(0.05, 0.28, 0.38, 0.25, 0.24, 0, mat1);
+      } else if (type === "tv_hublots") {
+        mat1.roughness = 0.35;
+        addBox(1.70, 0.50, 0.40, 0, 0.28, 0, mat1);
+        for (let i = 0; i < 4; i++) {
+          const x = -0.60 + i * 0.40;
+          addBox(0.28, 0.28, 0.04, x, 0.30, 0.19, mat2);
+        }
+      } else if (type === "tv_floating") {
+        mat1.roughness = 0.28;
+        addBox(1.60, 0.32, 0.36, 0, 0.16, 0, mat1);
+        for (const x of [-0.53, 0, 0.53]) addBox(0.51, 0.29, 0.02, x, 0.16, 0.185, mat2);
+      } else if (type === "shelf_wave") {
+        mat1.roughness = 0.45;
+        addBox(1.05, 0.04, 0.34, 0, 0.02, 0, mat1);
+        for (let i = 0; i < 6; i++) {
+          const y = 0.06 + i * 0.32;
+          const x = Math.sin(i * 1.15) * 0.22;
+          addBox(0.86, 0.035, 0.32, x * 0.4, y, 0, mat1);
+          addBox(0.05, 0.32, 0.30, x + (i % 2 === 0 ? 0.30 : -0.30), y + 0.16, 0, mat1);
+        }
+        addBox(0.90, 0.04, 0.32, 0, 1.98, 0, mat1);
+      } else if (type === "shelf_plants") {
+        mat1.roughness = 0.62;
+        for (const sx of [-0.45, 0, 0.45]) {
+          addBox(0.04, 1.05, 0.04, sx, 0.525, -0.14, mat1);
+          addBox(0.04, 1.05, 0.04, sx, 0.525, 0.14, mat1);
+        }
+        addBox(1.02, 0.03, 0.32, 0, 0.26, 0, mat1);
+        addBox(1.02, 0.03, 0.32, 0, 0.64, 0, mat1);
+        addBox(0.56, 0.03, 0.32, -0.22, 1.02, 0, mat1);
+      } else if (type === "table_tiles" || type === "cube_tiles") {
+        const w = type === "table_tiles" ? 0.92 : 0.46;
+        const h = type === "table_tiles" ? 0.36 : 0.62;
+        const d = type === "table_tiles" ? 0.62 : 0.46;
+        const tTex = buildTileTexture(c1, c2, type === "table_tiles" ? 7 : 4, type === "table_tiles" ? 4 : 6);
+        const tMat = new THREE.MeshStandardMaterial({ map: tTex, roughness: 0.22, metalness: 0.05 });
+        addBox(w, h, d, 0, h/2, 0, tMat);
+      } else if (type === "table_glass") {
+        mat1.transparent = true; mat1.opacity = 0.55; mat1.roughness = 0.08;
+        mat2.metalness = 0.92; mat2.roughness = 0.12;
+        addBox(0.84, 0.02, 0.84, 0, 0.42, 0, mat1);
+        addBox(0.84, 0.02, 0.84, 0, 0.14, 0, mat1);
+        for (const [lx, lz] of [[-0.41,-0.41],[0.41,-0.41],[-0.41,0.41],[0.41,0.41]]) {
+          addCyl(0.015, 0.015, 0.43, lx, 0.215, lz, mat2, 12);
+        }
+      } else if (type === "table_stacked") {
+        mat1.roughness = 0.16;
+        addBox(0.56, 0.18, 0.56, 0, 0.10, 0, mat1);
+        addBox(0.54, 0.18, 0.54, 0, 0.30, 0, mat1);
+        addCyl(0.11, 0.11, 0.04, 0, 0.41, 0, mat2, 16);
+        addSph(0.11, 0, 0.52, 0, 1, 1, 1, glowMat);
+      } else if (type === "table_twist") {
+        mat1.roughness = 0.32;
+        for (let i = 0; i < 14; i++) {
+          const y = 0.03 + i * 0.032;
+          const b = addBox(0.32, 0.03, 0.24, 0, y, 0, mat1);
+          b.rotation.y = (i / 13) * Math.PI * 0.65;
+        }
+      } else if (type === "fridge_design") {
+        mat1.roughness = 0.26; mat1.metalness = 0.55; mat2.roughness = 0.25;
+        addBox(0.82, 1.88, 0.68, 0, 0.94, 0, mat1);
+        addBox(0.39, 1.12, 0.03, -0.205, 1.30, 0.35, mat1);
+        addBox(0.39, 1.12, 0.03, 0.205, 1.30, 0.35, mat1);
+        addBox(0.39, 0.68, 0.03, -0.205, 0.37, 0.35, mat1);
+        addBox(0.39, 0.68, 0.03, 0.205, 0.37, 0.35, mat1);
+        addBox(0.16, 0.26, 0.02, -0.205, 1.35, 0.368, mat2);
+      } else if (type === "lamp_mushroom") {
+        mat1.roughness = 0.20;
+        addCyl(0.06, 0.14, 0.28, 0, 0.14, 0, mat1, 24);
+        const dome = new THREE.Mesh(new THREE.SphereGeometry(0.22, 24, 14, 0, Math.PI * 2, 0, Math.PI * 0.52), mat1);
+        dome.position.y = 0.26; dome.castShadow = true; grp.add(dome);
+        addSph(0.07, 0, 0.26, 0, 1, 0.8, 1, glowMat);
+      } else if (type === "lamp_snake") {
+        mat1.roughness = 0.22;
+        addCyl(0.16, 0.16, 0.03, 0, 0.015, 0, mat1, 24);
+        for (let i = 0; i < 18; i++) {
+          const t = i / 17;
+          addSph(0.042, Math.sin(t * Math.PI * 4) * 0.08, 0.08 + t * 1.42, 0, 1, 1.4, 1, mat1);
+        }
+        addSph(0.14, 0, 1.62, 0, 1, 1, 1, glowMat);
+      } else if (type === "lamp_pleated") {
+        mat2.roughness = 0.22; mat1.roughness = 0.78;
+        addSph(0.13, 0, 0.13, 0, 1.05, 0.95, 1.05, mat2);
+        addCyl(0.08, 0.22, 0.22, 0, 0.34, 0, mat1, 24);
+      } else if (type === "lamp_figure") {
+        mat1.roughness = 0.45;
+        addBox(0.18, 0.20, 0.14, 0, 0.18, 0, mat1);
+        addCyl(0.035, 0.035, 0.16, -0.05, 0.08, 0.09, mat1, 12);
+        addCyl(0.035, 0.035, 0.16, 0.05, 0.08, 0.09, mat1, 12);
+        addCyl(0.10, 0.16, 0.18, 0, 0.37, 0, mat1, 20);
+      } else if (type === "lamp_hands") {
+        mat1.roughness = 0.65;
+        addCyl(0.10, 0.12, 0.22, 0, 0.11, 0, mat1, 18);
+        addBox(0.05, 0.22, 0.05, -0.10, 0.26, 0, mat1);
+        addBox(0.05, 0.22, 0.05, 0.10, 0.26, 0, mat1);
+        addSph(0.13, 0, 0.36, 0, 1, 1, 1, glowMat);
+      } else if (type === "lamp_u_tube") {
+        mat1.roughness = 0.25;
+        addCyl(0.035, 0.035, 0.26, -0.09, 0.13, 0, mat1, 16);
+        addCyl(0.035, 0.035, 0.16, 0.09, 0.08, 0, mat1, 16);
+        const arc = new THREE.Mesh(new THREE.TorusGeometry(0.09, 0.035, 14, 20, Math.PI), mat1);
+        arc.position.y = 0.26; grp.add(arc);
+        addSph(0.09, 0.09, 0.22, 0, 1, 1, 1, glowMat);
+      } else if (type === "lamp_pendant") {
+        mat1.roughness = 0.25;
+        addCyl(0.006, 0.006, 0.55, 0, 0.35, 0, mat1, 8);
+        const dome = new THREE.Mesh(new THREE.SphereGeometry(0.24, 24, 14, 0, Math.PI * 2, 0, Math.PI * 0.52), mat1);
+        dome.position.y = 0.05; grp.add(dome);
+        addSph(0.09, 0, 0.03, 0, 1, 0.7, 1, glowMat);
+      } else if (type.startsWith("plant_")) {
+        // Botanical pots & foliage
+        mat2.roughness = 0.72;
+        const potH = type === "plant_fern" ? 0.22 : 0.34;
+        const potY = type === "plant_fern" ? 0.36 : potH / 2;
+        if (type === "plant_fern") {
+          addCyl(0.18, 0.18, 0.03, 0, 0.25, 0, mat2, 18);
+          for (const a of [0, 2.1, 4.2]) {
+            addCyl(0.018, 0.014, 0.25, Math.cos(a)*0.12, 0.125, Math.sin(a)*0.12, mat2, 10);
+          }
+        }
+        addCyl(0.16, 0.13, potH, 0, potY, 0, mat2, 20);
+        const topY = potY + potH / 2;
+        mat1.roughness = 0.58;
+        if (type === "plant_cactus") {
+          addCyl(0.075, 0.08, 0.85, 0, topY + 0.42, 0, mat1, 14);
+          addCyl(0.055, 0.055, 0.34, -0.14, topY + 0.48, 0, mat1, 12);
+          addBox(0.14, 0.08, 0.08, -0.07, topY + 0.32, 0, mat1);
+          addCyl(0.055, 0.055, 0.28, 0.14, topY + 0.58, 0, mat1, 12);
+          addBox(0.14, 0.08, 0.08, 0.07, topY + 0.44, 0, mat1);
+        } else {
+          const count = type === "plant_monstera" ? 11 : (type === "plant_fern" ? 16 : 14);
+          const tall = type === "plant_dracaena" ? 0.72 : 0.46;
+          for (let i = 0; i < count; i++) {
+            const a = (i / count) * Math.PI * 2 + (i % 2) * 0.3;
+            const tilt = 0.35 + (i % 3) * 0.24;
+            const leaf = new THREE.Mesh(
+              new THREE.SphereGeometry(type === "plant_monstera" ? 0.16 : 0.11, 10, 8),
+              mat1
+            );
+            leaf.scale.set(0.75, 0.12, type === "plant_dracaena" ? 2.4 : 1.45);
+            leaf.position.set(Math.cos(a) * 0.20, topY + tall * (0.45 + (i % 3) * 0.22), Math.sin(a) * 0.20);
+            leaf.rotation.y = -a + Math.PI/2;
+            leaf.rotation.x = tilt;
+            leaf.castShadow = true;
+            grp.add(leaf);
+          }
+        }
+      } else if (type === "rug_wavy" || type === "rug_berbere") {
+        const rTex = buildRugTexture(type, c1, c2);
+        const rMat = new THREE.MeshStandardMaterial({ map: rTex, roughness: 0.94 });
+        addBox(1.80, 0.018, 2.50, 0, 0.009, 0, rMat);
+      } else if (type === "mirror_wavy") {
+        const outer = makeWavyMirrorShape(0.82, 1.72, false);
+        const inner = makeWavyMirrorShape(0.66, 1.54, true);
+        outer.holes.push(inner);
+        const frameG = new THREE.ExtrudeGeometry(outer, { depth: 0.035, bevelEnabled: true, bevelThickness: 0.01, bevelSize: 0.01, bevelSegments: 2 });
+        const fMesh = new THREE.Mesh(frameG, mat1);
+        fMesh.castShadow = true; grp.add(fMesh);
+        const glassG = new THREE.ShapeGeometry(makeWavyMirrorShape(0.68, 1.56, false));
+        const gMesh = new THREE.Mesh(glassG, mirrorMat);
+        gMesh.position.z = 0.018; grp.add(gMesh);
+      } else if (type === "mirror_bubble") {
+        mat1.roughness = 0.85;
+        addBox(0.72, 1.52, 0.015, 0, 0.82, 0.01, mirrorMat);
+        for (let i = 0; i < 12; i++) {
+          const y = 0.10 + i * 0.13;
+          addSph(0.085, -0.38, y, 0.02, 1, 1, 0.8, mat1);
+          addSph(0.085, 0.38, y, 0.02, 1, 1, 0.8, mat1);
+        }
+        for (let i = 0; i < 6; i++) {
+          const x = -0.32 + i * 0.128;
+          addSph(0.085, x, 0.06, 0.02, 1, 1, 0.8, mat1);
+          addSph(0.085, x, 1.58, 0.02, 1, 1, 0.8, mat1);
+        }
+      } else if (type === "mirror_arch") {
+        const g = makeExtrudedRectHole(0.82, 1.78, 0.40, 0.03, 0.72, 1.68, 0.35);
+        const fm = new THREE.Mesh(g, mat1); fm.castShadow = true; grp.add(fm);
+        const gm = new THREE.Mesh(new THREE.PlaneGeometry(0.72, 1.58), mirrorMat);
+        gm.position.set(0, 0.84, 0.018); grp.add(gm);
+      } else if (type === "mirror_pill") {
+        mat1.roughness = 0.15;
+        const g = makeExtrudedRectHole(0.64, 1.24, 0.31, 0.06, 0.40, 1.00, 0.19);
+        const fm = new THREE.Mesh(g, mat1); fm.castShadow = true; grp.add(fm);
+        const gm = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.98), mirrorMat);
+        gm.position.set(0, 0.62, 0.032); grp.add(gm);
+      } else if (type === "mirror_round") {
+        const torus = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.024, 16, 42), mat1);
+        torus.position.set(0, 0.45, 0.02); torus.castShadow = true; grp.add(torus);
+        const disk = new THREE.Mesh(new THREE.CircleGeometry(0.41, 42), mirrorMat);
+        disk.position.set(0, 0.45, 0.022); grp.add(disk);
+      } else if (type === "art_frame" || type === "art_landscape" || type === "art_triptych") {
+        const aTex = getArtTexture(artId, customImg);
+        const aMat = new THREE.MeshStandardMaterial({ map: aTex, roughness: 0.48 });
+        if (type === "art_triptych") {
+          for (const dx of [-0.52, 0, 0.52]) {
+            addBox(0.44, 0.60, 0.03, dx, 0.30, 0.015, mat1);
+            addBox(0.39, 0.55, 0.01, dx, 0.30, 0.032, mat2);
+            const canvasP = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.50), aMat);
+            canvasP.position.set(dx, 0.30, 0.039); grp.add(canvasP);
+          }
+        } else {
+          const fw = type === "art_landscape" ? 1.28 : 0.72;
+          const fh = type === "art_landscape" ? 0.82 : 0.96;
+          addBox(fw, fh, 0.032, 0, fh/2, 0.016, mat1);
+          addBox(fw - 0.06, fh - 0.06, 0.01, 0, fh/2, 0.033, mat2);
+          const canvasP = new THREE.Mesh(new THREE.PlaneGeometry(fw - 0.14, fh - 0.14), aMat);
+          canvasP.position.set(0, fh/2, 0.04); grp.add(canvasP);
+        }
+      } else if (type === "tv_wall") {
+        addBox(1.32, 0.76, 0.035, 0, 0.38, 0.025, mat1);
+        addBox(1.27, 0.71, 0.01, 0, 0.38, 0.044, darkGlass);
+      } else if (type === "clock_dali") {
+        mat1.metalness = 0.85; mat1.roughness = 0.14;
+        addCyl(0.18, 0.16, 0.04, 0, 0.32, 0.02, mat1, 24).rotation.x = Math.PI/2;
+        addBox(0.28, 0.32, 0.035, 0, 0.18, 0.02, mat1);
+        addBox(0.015, 0.12, 0.01, 0, 0.36, 0.045, mat2);
+        addBox(0.10, 0.015, 0.01, 0.05, 0.31, 0.045, mat2);
+      } else if (type === "clock_tri") {
+        mat1.roughness = 0.25;
+        addBox(0.32, 0.32, 0.08, 0, 0.20, 0.04, mat1);
+        addCyl(0.11, 0.11, 0.02, 0, 0.20, 0.08, mat2, 24).rotation.x = Math.PI/2;
+      }
+
+      return grp;
+    }
+
+    // =========================================================================
+    // PLACED DECORATION OBJECTS MANAGER + 3D DRAG + WALL SNAP + MQTT SYNC
+    // =========================================================================
+    const placedGroup = new THREE.Group();
+    placedGroup.name = "Objets_Deco_Ajoutes";
+    rootGroup.add(placedGroup);
+
+    const placedObjects = {}; // uid -> { state, group, boxHelper }
+    let selectedDecoUid = null;
+    let moveMode3D = false;
+
+    const decoGridEl = document.getElementById("deco-catalog-grid");
+    const decoCatBtns = document.querySelectorAll("#deco-cat-filters .cat-pill");
+    const decoPlacedCard = document.getElementById("deco-placed-card");
+    const decoPlacedList = document.getElementById("deco-placed-list");
+    const decoCountEl = document.getElementById("placed-count");
+    const decoInspector = document.getElementById("deco-inspector");
+    const decoSelTitle = document.getElementById("deco-sel-title");
+    const decoC1 = document.getElementById("deco-c1");
+    const decoC2 = document.getElementById("deco-c2");
+    const decoRot = document.getElementById("deco-rot");
+    const decoRotVal = document.getElementById("deco-rot-val");
+    const decoScale = document.getElementById("deco-scale");
+    const decoScaleVal = document.getElementById("deco-scale-val");
+    const decoY = document.getElementById("deco-y");
+    const decoYVal = document.getElementById("deco-y-val");
+    const decoArtBox = document.getElementById("deco-art-box");
+    const decoArtGrid = document.getElementById("deco-art-grid");
+    const btnDecoMove = document.getElementById("btn-deco-move");
+    const btnDecoSnap = document.getElementById("btn-deco-snap");
+
+    // Populate Art Gallery Thumbnails
+    for (const a of ARTWORKS) {
+      const btn = document.createElement("button");
+      btn.className = "art-thumb";
+      btn.dataset.art = a.id;
+      btn.title = a.name;
+      btn.innerHTML = `<img src="${artworkDataUrls[a.id]}" alt="${a.name}" />`;
+      btn.onclick = () => {
+        if (!selectedDecoUid || !placedObjects[selectedDecoUid]) return;
+        const st = placedObjects[selectedDecoUid].state;
+        st.artId = a.id; st.customImg = null;
+        rebuildPlacedObject(selectedDecoUid);
+        syncDecoInspector();
+        emitObjectEdit(selectedDecoUid, "œuvre modifiée");
+      };
+      decoArtGrid.appendChild(btn);
+    }
+
+    function renderCatalog(filter = "all") {
+      decoGridEl.innerHTML = "";
+      for (const item of DECO_CATALOG) {
+        if (filter !== "all" && item.cat !== filter) continue;
+        const btn = document.createElement("button");
+        btn.className = "catalog-item";
+        btn.innerHTML = `<div class="ci-top"><span class="ci-dot" style="background:${item.c1}"></span><span>${item.name}</span></div><div class="ci-sub">${item.sub}</div>`;
+        btn.onclick = () => spawnNewDecoObject(item);
+        decoGridEl.appendChild(btn);
+      }
+    }
+    renderCatalog("all");
+
+    for (const b of decoCatBtns) {
+      b.onclick = () => {
+        for (const p of decoCatBtns) p.classList.remove("active");
+        b.classList.add("active");
+        renderCatalog(b.dataset.cat);
+      };
+    }
+
+    // Find nearest interior wall face for snapping mirrors, paintings, TVs, clocks
+    function snapStateToNearestWall(st) {
+      let bestDist = Infinity, bestPanel = null;
+      for (const p of PANELS) {
+        if (p.y1 < 1.2) continue;
+        let d, cx = st.x, cz = st.z;
+        if (p.n === "+X" || p.n === "-X") {
+          const zClamped = Math.max(p.u0 + 0.15, Math.min(p.u1 - 0.15, st.z));
+          d = Math.hypot(st.x - p.f, st.z - zClamped);
+          if (d < bestDist) { bestDist = d; bestPanel = { p, x: p.f, z: zClamped }; }
+        } else {
+          const xClamped = Math.max(p.u0 + 0.15, Math.min(p.u1 - 0.15, st.x));
+          d = Math.hypot(st.x - xClamped, st.z - p.f);
+          if (d < bestDist) { bestDist = d; bestPanel = { p, x: xClamped, z: p.f }; }
+        }
+      }
+      if (bestPanel) {
+        const { p, x, z } = bestPanel;
+        const offset = 0.015;
+        if (p.n === "+Z") { st.x = x; st.z = z + offset; st.rotY = 0; }
+        else if (p.n === "-Z") { st.x = x; st.z = z - offset; st.rotY = 180; }
+        else if (p.n === "+X") { st.x = x + offset; st.z = z; st.rotY = 90; }
+        else if (p.n === "-X") { st.x = x - offset; st.z = z; st.rotY = 270; }
+      }
+    }
+
+    function rebuildPlacedObject(uid) {
+      const rec = placedObjects[uid];
+      if (!rec) return;
+      if (rec.group) {
+        placedGroup.remove(rec.group);
+      }
+      const st = rec.state;
+      const g = buildDecoMeshGroup(st);
+      g.position.set(st.x, st.y, st.z);
+      g.rotation.y = THREE.MathUtils.degToRad(st.rotY || 0);
+      g.scale.setScalar(st.scale || 1);
+      g.traverse((ch) => { if (ch.isMesh) ch.userData.decoUid = uid; });
+      placedGroup.add(g);
+      rec.group = g;
+      updateSelectionBox();
+    }
+
+    const selBoxHelper = new THREE.BoxHelper(new THREE.Object3D(), 0x0284c7);
+    selBoxHelper.visible = false;
+    scene.add(selBoxHelper);
+
+    function updateSelectionBox() {
+      if (selectedDecoUid && placedObjects[selectedDecoUid] && placedObjects[selectedDecoUid].group) {
+        selBoxHelper.setFromObject(placedObjects[selectedDecoUid].group);
+        selBoxHelper.visible = true;
+      } else {
+        selBoxHelper.visible = false;
+      }
+    }
+
+    function renderPlacedList() {
+      const activeIds = Object.keys(placedObjects);
+      decoCountEl.textContent = `${activeIds.length} posé(s)`;
+      decoPlacedCard.style.display = activeIds.length ? "block" : "none";
+      decoPlacedList.innerHTML = "";
+      for (const uid of activeIds) {
+        const st = placedObjects[uid].state;
+        const meta = CATALOG_MAP[st.type] || { name: st.type };
+        const row = document.createElement("div");
+        row.className = "placed-row" + (uid === selectedDecoUid ? " active" : "");
+        row.innerHTML = `<span style="display:flex;align-items:center;gap:6px;"><span class="ci-dot" style="background:${st.c1}"></span><span>${meta.name}</span></span><span style="font-size:10px;color:#64748b;">${Math.round(st.rotY)}°</span>`;
+        row.onclick = () => selectDecoObject(uid);
+        decoPlacedList.appendChild(row);
+      }
+    }
+
+    function syncDecoInspector() {
+      if (!selectedDecoUid || !placedObjects[selectedDecoUid]) {
+        decoInspector.style.display = "none";
+        updateSelectionBox();
+        return;
+      }
+      const st = placedObjects[selectedDecoUid].state;
+      const meta = CATALOG_MAP[st.type] || { name: st.type };
+      decoInspector.style.display = "block";
+      decoSelTitle.textContent = meta.name;
+      decoC1.value = st.c1;
+      decoC2.value = st.c2;
+      decoRot.value = st.rotY; decoRotVal.textContent = Math.round(st.rotY) + "°";
+      decoScale.value = st.scale; decoScaleVal.textContent = st.scale.toFixed(2) + "×";
+      decoY.value = st.y; decoYVal.textContent = st.y.toFixed(2) + " m";
+      decoArtBox.style.display = meta.isArt ? "block" : "none";
+      for (const th of decoArtGrid.children) {
+        th.classList.toggle("active", !st.customImg && th.dataset.art === st.artId);
+      }
+      btnDecoMove.classList.toggle("move-active-btn", moveMode3D);
+      btnDecoMove.textContent = moveMode3D ? "Déplacement actif (glisser)" : "Déplacer en 3D";
+      renderPlacedList();
+      updateSelectionBox();
+    }
+
+    function selectDecoObject(uid) {
+      selectedDecoUid = uid;
+      setTab("deco");
+      if (isMobileView()) { setSheetCollapsed(false); collabBar.classList.remove("open"); }
+      syncDecoInspector();
+    }
+
+    function spawnNewDecoObject(item) {
+      const uid = "obj_" + Math.random().toString(36).slice(2, 9);
+      // Spawn at current OrbitControls target clamped inside apartment
+      const st = {
+        uid,
+        type: item.type,
+        x: Math.max(-6.8, Math.min(6.8, Number(controls.target.x.toFixed(2)))),
+        y: item.defaultY || 0,
+        z: Math.max(-3.2, Math.min(3.4, Number(controls.target.z.toFixed(2)))),
+        rotY: 0,
+        scale: 1.0,
+        c1: item.c1,
+        c2: item.c2,
+        artId: "bauhaus",
+        customImg: null,
+        ts: Date.now()
+      };
+      if (item.wall) snapStateToNearestWall(st);
+      placedObjects[uid] = { state: st, group: null };
+      rebuildPlacedObject(uid);
+      selectDecoObject(uid);
+      emitObjectEdit(uid, `ajout ${item.name}`);
+      showToast(`${item.name} ajouté !`);
+    }
+
+    // Inspector controls
+    btnDecoMove.onclick = () => {
+      moveMode3D = !moveMode3D;
+      controls.enabled = !moveMode3D;
+      syncDecoInspector();
+      if (moveMode3D) showToast("Glissez l'objet dans la 3D pour le positionner");
+    };
+
+    btnDecoSnap.onclick = () => {
+      if (!selectedDecoUid || !placedObjects[selectedDecoUid]) return;
+      const st = placedObjects[selectedDecoUid].state;
+      snapStateToNearestWall(st);
+      if (st.y < 0.05) st.y = (CATALOG_MAP[st.type]?.defaultY) || 0.08;
+      rebuildPlacedObject(selectedDecoUid);
+      syncDecoInspector();
+      emitObjectEdit(selectedDecoUid, "collé au mur");
+    };
+
+    decoC1.oninput = () => {
+      if (!selectedDecoUid) return;
+      placedObjects[selectedDecoUid].state.c1 = decoC1.value;
+      rebuildPlacedObject(selectedDecoUid);
+      renderPlacedList();
+      emitObjectEdit(selectedDecoUid, "couleur modifiée");
+    };
+    decoC2.oninput = () => {
+      if (!selectedDecoUid) return;
+      placedObjects[selectedDecoUid].state.c2 = decoC2.value;
+      rebuildPlacedObject(selectedDecoUid);
+      emitObjectEdit(selectedDecoUid, "couleur 2 modifiée");
+    };
+    decoRot.oninput = () => {
+      if (!selectedDecoUid) return;
+      const st = placedObjects[selectedDecoUid].state;
+      st.rotY = parseFloat(decoRot.value);
+      decoRotVal.textContent = Math.round(st.rotY) + "°";
+      placedObjects[selectedDecoUid].group.rotation.y = THREE.MathUtils.degToRad(st.rotY);
+      updateSelectionBox();
+      renderPlacedList();
+      emitObjectEdit(selectedDecoUid, "rotation");
+    };
+    decoScale.oninput = () => {
+      if (!selectedDecoUid) return;
+      const st = placedObjects[selectedDecoUid].state;
+      st.scale = parseFloat(decoScale.value);
+      decoScaleVal.textContent = st.scale.toFixed(2) + "×";
+      placedObjects[selectedDecoUid].group.scale.setScalar(st.scale);
+      updateSelectionBox();
+      emitObjectEdit(selectedDecoUid, "taille");
+    };
+    decoY.oninput = () => {
+      if (!selectedDecoUid) return;
+      const st = placedObjects[selectedDecoUid].state;
+      st.y = parseFloat(decoY.value);
+      decoYVal.textContent = st.y.toFixed(2) + " m";
+      placedObjects[selectedDecoUid].group.position.y = st.y;
+      updateSelectionBox();
+      emitObjectEdit(selectedDecoUid, "hauteur");
+    };
+
+    document.getElementById("deco-img-upload").onchange = (e) => {
+      const file = e.target.files?.[0];
+      if (!file || !selectedDecoUid) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          // Resize cleanly to <= 320px so it syncs fast over MQTT!
+          const maxDim = 320;
+          const ratio = Math.min(maxDim / img.width, maxDim / img.height, 1);
+          const cv = document.createElement("canvas");
+          cv.width = Math.round(img.width * ratio);
+          cv.height = Math.round(img.height * ratio);
+          cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+          const dataUrl = cv.toDataURL("image/jpeg", 0.82);
+          placedObjects[selectedDecoUid].state.customImg = dataUrl;
+          rebuildPlacedObject(selectedDecoUid);
+          syncDecoInspector();
+          emitObjectEdit(selectedDecoUid, "image importée");
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    };
+
+    document.getElementById("btn-deco-dup").onclick = () => {
+      if (!selectedDecoUid || !placedObjects[selectedDecoUid]) return;
+      const src = placedObjects[selectedDecoUid].state;
+      const uid = "obj_" + Math.random().toString(36).slice(2, 9);
+      const copy = { ...src, uid, x: src.x + 0.35, z: src.z + 0.35, ts: Date.now() };
+      placedObjects[uid] = { state: copy, group: null };
+      rebuildPlacedObject(uid);
+      selectDecoObject(uid);
+      emitObjectEdit(uid, "dupliqué");
+    };
+
+    document.getElementById("btn-deco-delete").onclick = () => {
+      if (!selectedDecoUid || !placedObjects[selectedDecoUid]) return;
+      const uid = selectedDecoUid;
+      if (moveMode3D) { moveMode3D = false; controls.enabled = true; }
+      placedGroup.remove(placedObjects[uid].group);
+      delete placedObjects[uid];
+      selectedDecoUid = null;
+      syncDecoInspector();
+      renderPlacedList();
+      emitObjectDelete(uid);
+    };
+
+    // 3D Floor Plane Dragging when moveMode3D is active
+    const floorPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+    const dragHit = new THREE.Vector3();
+    let isDraggingDeco = false;
+
+    renderer.domElement.addEventListener("pointerdown", (e) => {
+      if (!moveMode3D || !selectedDecoUid || !placedObjects[selectedDecoUid]) return;
+      isDraggingDeco = true;
+      controls.enabled = false;
+    });
+    renderer.domElement.addEventListener("pointermove", (e) => {
+      if (!isDraggingDeco || !moveMode3D || !selectedDecoUid || !placedObjects[selectedDecoUid]) return;
+      const rect = renderer.domElement.getBoundingClientRect();
+      const ndc = new THREE.Vector2(
+        ((e.clientX - rect.left) / rect.width) * 2 - 1,
+        -((e.clientY - rect.top) / rect.height) * 2 + 1
+      );
+      raycaster.setFromCamera(ndc, camera);
+      const st = placedObjects[selectedDecoUid].state;
+      const meta = CATALOG_MAP[st.type] || {};
+      if (meta.wall) {
+        // Also check wall hits so mirrors/paintings slide smoothly onto any wall!
+        const wallHits = raycaster.intersectObjects(finishGroup.children, false);
+        if (wallHits.length > 0) {
+          const hit = wallHits[0];
+          const p = hit.point;
+          const n = hit.face.normal.clone().transformDirection(hit.object.matrixWorld);
+          st.x = Number((p.x + n.x * 0.015).toFixed(3));
+          st.z = Number((p.z + n.z * 0.015).toFixed(3));
+          st.y = Math.max(0, Math.min(2.1, Number((p.y - 0.4).toFixed(2))));
+          st.rotY = Math.round((Math.atan2(n.x, n.z) * 180 / Math.PI + 360) % 360);
+          placedObjects[selectedDecoUid].group.position.set(st.x, st.y, st.z);
+          placedObjects[selectedDecoUid].group.rotation.y = THREE.MathUtils.degToRad(st.rotY);
+          decoRot.value = st.rotY; decoRotVal.textContent = st.rotY + "°";
+          decoY.value = st.y; decoYVal.textContent = st.y.toFixed(2) + " m";
+          updateSelectionBox();
+          emitObjectEdit(selectedDecoUid, "déplacé sur mur");
+          return;
+        }
+      }
+      if (raycaster.ray.intersectPlane(floorPlane, dragHit)) {
+        st.x = Math.max(-7.5, Math.min(7.5, Number(dragHit.x.toFixed(3))));
+        st.z = Math.max(-4.2, Math.min(4.8, Number(dragHit.z.toFixed(3))));
+        placedObjects[selectedDecoUid].group.position.set(st.x, st.y, st.z);
+        updateSelectionBox();
+        emitObjectEdit(selectedDecoUid, "déplacé");
+      }
+    });
+    window.addEventListener("pointerup", () => {
+      if (isDraggingDeco) {
+        isDraggingDeco = false;
+      }
+    });
+
     // =========================================================================
     // MOBILE / TABLET BOTTOM SHEET, DRAWER & TOUCH OPTIMIZATIONS
     // =========================================================================
@@ -1851,16 +3033,17 @@
       chatBoxEl.scrollTop = chatBoxEl.scrollHeight;
     }
 
-    const itemTs = { walls: {}, furn: {}, lights: {}, globals: 0 };
+    const itemTs = { walls: {}, furn: {}, lights: {}, objects: {}, globals: 0 };
     const DEFAULT_SNAPSHOT = {
       walls: Object.fromEntries(WALLS_INIT.map(w => [w.id, { tex: w.tex, c1: w.c1, c2: w.c2, scale: w.scale }])),
       furn:  Object.fromEntries(FURN_INIT.map(f => [f.id, { tex: f.tex, c1: f.c1, c2: f.c2, scale: f.scale }])),
       lights: Object.fromEntries(ROOMS_INIT.map(r => [r.id, { kelvin: r.kelvin, power: r.power }])),
+      objects: {},
       globals: { night: false, furnVis: true, induction: true }
     };
 
     function getFullState() {
-      const st = { walls: {}, furn: {}, lights: {}, globals: {} };
+      const st = { walls: {}, furn: {}, lights: {}, objects: {}, globals: {} };
       for (const id of Object.keys(walls)) {
         st.walls[id] = { tex: walls[id].tex, c1: walls[id].c1, c2: walls[id].c2, scale: walls[id].scale, ts: itemTs.walls[id] || 0 };
       }
@@ -1869,6 +3052,12 @@
       }
       for (const id of Object.keys(rooms)) {
         st.lights[id] = { kelvin: rooms[id].kelvin, power: rooms[id].power, ts: itemTs.lights[id] || 0 };
+      }
+      for (const [uid, rec] of Object.entries(placedObjects)) {
+        st.objects[uid] = { ...rec.state, ts: itemTs.objects[uid] || rec.state.ts || 0 };
+      }
+      for (const [uid, ts] of Object.entries(itemTs.objects)) {
+        if (!placedObjects[uid]) st.objects[uid] = { deleted: true, ts };
       }
       st.globals = {
         night: ambNightBtn.classList.contains("active"),
@@ -1934,6 +3123,37 @@
           for (const m of inductionMeshes) m.material = indOn ? inductionActiveMat : staticMaterials.induction_mark;
         }
       }
+            let changedObj = false;
+      if (force && st.reset) {
+        for (const uid of Object.keys(placedObjects)) {
+          placedGroup.remove(placedObjects[uid].group);
+          delete placedObjects[uid];
+        }
+        selectedDecoUid = null;
+        changedObj = true;
+      }
+      if (st.objects) {
+        for (const [uid, v] of Object.entries(st.objects)) {
+          const ts = v.ts || 0;
+          if (force || ts > (itemTs.objects[uid] || 0)) {
+            itemTs.objects[uid] = ts;
+            if (v.deleted) {
+              if (placedObjects[uid]) {
+                placedGroup.remove(placedObjects[uid].group);
+                delete placedObjects[uid];
+                if (selectedDecoUid === uid) selectedDecoUid = null;
+                changedObj = true;
+              }
+            } else {
+              if (!placedObjects[uid]) placedObjects[uid] = { state: { ...v }, group: null };
+              else placedObjects[uid].state = { ...v };
+              rebuildPlacedObject(uid);
+              changedObj = true;
+            }
+          }
+        }
+      }
+      if (changedObj) { renderPlacedList(); syncDecoInspector(); }
       if (changedWall) syncWallUI();
       if (changedFurn) syncFurnUI();
       if (changedLight) syncLightUI();
@@ -2011,12 +3231,13 @@
     }
 
     let deltaTimer = null;
-    const pendingDelta = { walls: {}, furn: {}, lights: {}, globals: null };
+    const pendingDelta = { walls: {}, furn: {}, lights: {}, objects: {}, globals: null };
     function broadcastDelta(kind, id, data, labelMsg) {
       const ts = Date.now();
       if (kind === "walls") { itemTs.walls[id] = ts; pendingDelta.walls[id] = { ...data, ts }; }
       else if (kind === "furn") { itemTs.furn[id] = ts; pendingDelta.furn[id] = { ...data, ts }; }
       else if (kind === "lights") { itemTs.lights[id] = ts; pendingDelta.lights[id] = { ...data, ts }; }
+      else if (kind === "objects") { itemTs.objects[id] = ts; pendingDelta.objects[id] = { ...data, ts }; }
       else if (kind === "globals") { itemTs.globals = ts; pendingDelta.globals = { ...data, ts }; }
       saveLocalCache();
       clearTimeout(deltaTimer);
@@ -2024,12 +3245,12 @@
         if (mqttClient && mqttClient.connected) {
           const payload = {
             sender: CLIENT_ID, author: myPseudo, color: MY_COLOR, label: labelMsg || "",
-            walls: pendingDelta.walls, furn: pendingDelta.furn, lights: pendingDelta.lights, globals: pendingDelta.globals
+            walls: pendingDelta.walls, furn: pendingDelta.furn, lights: pendingDelta.lights, objects: pendingDelta.objects, globals: pendingDelta.globals
           };
           mqttClient.publish(`${topicBase()}/delta`, JSON.stringify(payload), { qos: 0 });
           scheduleRetainedSnapshot();
         }
-        pendingDelta.walls = {}; pendingDelta.furn = {}; pendingDelta.lights = {}; pendingDelta.globals = null;
+        pendingDelta.walls = {}; pendingDelta.furn = {}; pendingDelta.lights = {}; pendingDelta.objects = {}; pendingDelta.globals = null;
       }, 65);
     }
 
@@ -2129,7 +3350,9 @@
       newUrl.searchParams.set("room", roomCode);
       window.history.replaceState({}, "", newUrl.toString());
       peers.clear(); chatBoxEl.innerHTML = "";
-      itemTs.walls = {}; itemTs.furn = {}; itemTs.lights = {}; itemTs.globals = 0;
+      itemTs.walls = {}; itemTs.furn = {}; itemTs.lights = {}; itemTs.objects = {}; itemTs.globals = 0;
+      for (const uid of Object.keys(placedObjects)) { placedGroup.remove(placedObjects[uid].group); delete placedObjects[uid]; }
+      selectedDecoUid = null; renderPlacedList(); syncDecoInspector();
       applyIncomingState(DEFAULT_SNAPSHOT, true);
       connectMqtt();
     };
@@ -2169,6 +3392,17 @@
         mqttClient.publish(`${topicBase()}/chat`, JSON.stringify({ sender: CLIENT_ID, author: myPseudo, color: MY_COLOR, text }), { qos: 0 });
       }
     };
+
+        function emitObjectEdit(uid, label) {
+      if (!placedObjects[uid]) return;
+      const st = placedObjects[uid].state;
+      const meta = CATALOG_MAP[st.type] || { name: st.type };
+      myCurrentFocus = meta.name; publishPresence(true);
+      broadcastDelta("objects", uid, { ...st }, `${meta.name} (${label})`);
+    }
+    function emitObjectDelete(uid) {
+      broadcastDelta("objects", uid, { deleted: true }, "objet supprimé");
+    }
 
     function emitWallEdit(id) {
       const w = walls[id];
