@@ -651,6 +651,7 @@
       overflow: hidden;
     }
     .ci-preview img { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .ci-preview img:not([src]) { display: none; }
     .ci-dot-abs { position: absolute; bottom: 4px; right: 4px; width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid #ffffff; box-shadow: 0 1px 3px rgba(0,0,0,0.25); }
     .catalog-item .ci-top { display: flex; align-items: center; gap: 5px; width: 100%; font-size: 10.5px; font-weight: 700; color: #0f172a; line-height: 1.15; }
     .catalog-item .ci-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; border: 1px solid rgba(0,0,0,0.2); }
@@ -1595,9 +1596,17 @@
 
     const texPreviewCache = {};
     function getTexPreviewUrl(texType, c1Hex, c2Hex) {
-      const k = `${texType}|${c1Hex}|${c2Hex}`;
+      let pC1 = c1Hex || "#f3efe6", pC2 = c2Hex || "#94a3b8";
+      const rgb1 = hexToRgb(pC1), rgb2 = hexToRgb(pC2);
+      const diff = Math.hypot(rgb1[0] - rgb2[0], rgb1[1] - rgb2[1], rgb1[2] - rgb2[2]);
+      if (diff < 60 && texType !== "solid_matte" && texType !== "solid_satin") {
+        // Boost preview contrast gently when user's two chosen colors are very close
+        const shift = [Math.max(0, Math.round(rgb1[0] * 0.62)), Math.max(0, Math.round(rgb1[1] * 0.60)), Math.max(0, Math.round(rgb1[2] * 0.56))];
+        pC2 = "#" + shift.map(v => v.toString(16).padStart(2, "0")).join("");
+      }
+      const k = `${texType}|${pC1}|${pC2}`;
       if (!texPreviewCache[k]) {
-        const cv = buildProceduralTexture(texType, c1Hex, c2Hex, 1.0, true, 56);
+        const cv = buildProceduralTexture(texType, pC1, pC2, 1.0, true, 72);
         texPreviewCache[k] = cv.toDataURL("image/png");
       }
       return texPreviewCache[k];
@@ -2740,9 +2749,9 @@
       for (let i = 0; i < pos.count; i++) {
         const x = pos.getX(i);
         const y = pos.getY(i);
-        const uNorm = x / (w / 2);
-        const vNorm = y / h;
-        const z = -Math.pow(vNorm, 1.75) * arch + Math.pow(uNorm, 2) * cup * Math.sin(vNorm * Math.PI);
+        const uNorm = Math.max(-1, Math.min(1, x / (w / 2)));
+        const vNorm = Math.max(0, Math.min(1, y / h));
+        const z = -Math.pow(vNorm, 1.75) * arch + (uNorm * uNorm) * cup * Math.sin(vNorm * Math.PI);
         pos.setZ(i, z);
       }
       g.computeVertexNormals();
@@ -2909,6 +2918,7 @@
       const mirrorMat = new THREE.MeshStandardMaterial({ color: c2 || "#eaf2f8", metalness: 0.97, roughness: 0.025, envMapIntensity: 1.75 });
       const glowMat = new THREE.MeshStandardMaterial({ color: c2 || "#fff7e0", emissive: c2 || "#ffd99a", emissiveIntensity: 1.45, roughness: 0.22 });
       const darkGlass = new THREE.MeshPhysicalMaterial({ color: "#0b0e14", roughness: 0.06, metalness: 0.78, clearcoat: 0.9 });
+      const darkMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.42, metalness: 0.35 });
 
       const makeVelvet = (m, bumpScale = 0.012) => {
         m.roughness = 0.90; m.metalness = 0.0;
@@ -3917,47 +3927,121 @@
     }
 
     // =========================================================================
-    // LIVE OFFSCREEN 3D THUMBNAIL GENERATOR FOR OBJECT PICKER PREVIEW CARDS
+    // FAST ATLAS 3D THUMBNAIL GENERATOR (25 items per ReadPixels -> < 0.2s total!)
     // =========================================================================
     const THUMBS_CACHE = {};
-    let thumbRenderer = null, thumbScene = null, thumbCam = null;
-    function getThumbRenderer() {
-      if (thumbRenderer) return thumbRenderer;
-      try {
-        thumbRenderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true });
-        thumbRenderer.setSize(128, 128);
-        thumbRenderer.toneMapping = THREE.ACESFilmicToneMapping;
-        thumbRenderer.toneMappingExposure = 1.15;
-        thumbScene = new THREE.Scene();
-        if (scene.environment) thumbScene.environment = scene.environment;
-        thumbScene.add(new THREE.AmbientLight(0xffffff, 0.95));
-        thumbScene.add(new THREE.HemisphereLight(0xffffff, 0xcbd5e1, 0.8));
-        const dl = new THREE.DirectionalLight(0xfff7ed, 1.5);
-        dl.position.set(3, 5, 4);
-        thumbScene.add(dl);
-        thumbCam = new THREE.PerspectiveCamera(35, 1, 0.05, 50);
-      } catch (e) { thumbRenderer = false; }
-      return thumbRenderer;
+    const TILE = 84, GRID_N = 5, ATLAS_SZ = TILE * GRID_N;
+    let thumbRT = null;
+    const atlasPix = new Uint8Array(ATLAS_SZ * ATLAS_SZ * 4);
+    const atlasCv = document.createElement("canvas");
+    atlasCv.width = ATLAS_SZ; atlasCv.height = ATLAS_SZ;
+    const atlasCtx = atlasCv.getContext("2d");
+    const atlasImgData = atlasCtx.createImageData(ATLAS_SZ, ATLAS_SZ);
+    const tileCv = document.createElement("canvas");
+    tileCv.width = TILE; tileCv.height = TILE;
+    const tileCtx = tileCv.getContext("2d");
+    const GAMMA_LUT = new Uint8Array(256);
+    for (let i = 0; i < 256; i++) {
+      GAMMA_LUT[i] = Math.min(255, Math.round(Math.pow(i / 255, 1 / 2.2) * 255));
     }
 
-    function renderObjectPreviewDataUrl(item) {
-      if (THUMBS_CACHE[item.type]) return THUMBS_CACHE[item.type];
-      const tr = getThumbRenderer();
-      if (!tr) return null;
-      const g = buildDecoMeshGroup({ type: item.type, c1: item.c1, c2: item.c2, artId: "bauhaus" });
-      thumbScene.add(g);
-      const box = new THREE.Box3().setFromObject(g);
-      const size = box.getSize(new THREE.Vector3());
-      const center = box.getCenter(new THREE.Vector3());
-      const maxDim = Math.max(size.x, size.y, size.z, 0.25);
-      const dist = maxDim * 1.85;
-      thumbCam.position.set(center.x + dist * 0.65, center.y + dist * 0.42, center.z + dist * 0.95);
-      thumbCam.lookAt(center);
-      tr.render(thumbScene, thumbCam);
-      const url = tr.domElement.toDataURL("image/png");
-      thumbScene.remove(g);
-      THUMBS_CACHE[item.type] = url;
-      return url;
+    const thumbScene = new THREE.Scene();
+    thumbScene.background = new THREE.Color(0xeef2f7);
+    if (scene.environment) thumbScene.environment = scene.environment;
+    thumbScene.environmentIntensity = 0.60;
+    thumbScene.add(new THREE.AmbientLight(0xffffff, 0.95));
+    thumbScene.add(new THREE.HemisphereLight(0xffffff, 0xcbd5e1, 0.85));
+    const tKeyLight = new THREE.DirectionalLight(0xfff7ed, 1.55);
+    tKeyLight.position.set(3, 5, 4);
+    thumbScene.add(tKeyLight);
+    const tFillLight = new THREE.DirectionalLight(0xe0f2fe, 0.55);
+    tFillLight.position.set(-3, 2, 2);
+    thumbScene.add(tFillLight);
+    const thumbCam = new THREE.PerspectiveCamera(34, 1, 0.05, 50);
+
+    function renderThumbBatch(items) {
+      if (!items.length) return;
+      if (!thumbRT) {
+        thumbRT = new THREE.WebGLRenderTarget(ATLAS_SZ, ATLAS_SZ, {
+          format: THREE.RGBAFormat, type: THREE.UnsignedByteType, depthBuffer: true
+        });
+      }
+      const prevRT = renderer.getRenderTarget();
+      const prevClearCol = renderer.getClearColor(new THREE.Color());
+      const prevClearAlpha = renderer.getClearAlpha();
+      const prevTM = renderer.toneMapping;
+      const prevShadow = renderer.shadowMap.enabled;
+      const prevPR = renderer.getPixelRatio();
+
+      renderer.setPixelRatio(1);
+      renderer.shadowMap.enabled = false;
+      renderer.toneMapping = THREE.NoToneMapping;
+      renderer.setRenderTarget(thumbRT);
+      renderer.setClearColor(0xeef2f7, 1);
+
+      const slots = [];
+      for (let i = 0; i < items.length; i++) {
+        const item = items[i];
+        const col = i % GRID_N, row = Math.floor(i / GRID_N);
+        let g = null;
+        try {
+          g = buildDecoMeshGroup({ type: item.type, c1: item.c1, c2: item.c2, artId: "bauhaus" });
+          thumbScene.add(g);
+          g.updateMatrixWorld(true);
+          const box = new THREE.Box3().setFromObject(g);
+          const size = box.getSize(new THREE.Vector3());
+          const center = box.getCenter(new THREE.Vector3());
+          if (!Number.isFinite(center.x)) center.set(0, 0.4, 0);
+          const maxDim = Math.max(size.x, size.y, size.z, 0.25);
+          const dist = maxDim * 1.95;
+          thumbCam.position.set(center.x + dist * 0.55, center.y + dist * 0.36, center.z + dist * 0.95);
+          thumbCam.lookAt(center);
+          thumbCam.updateProjectionMatrix();
+
+          renderer.setViewport(col * TILE, row * TILE, TILE, TILE);
+          renderer.setScissor(col * TILE, row * TILE, TILE, TILE);
+          renderer.setScissorTest(true);
+          renderer.clear(true, true, true);
+          renderer.render(thumbScene, thumbCam);
+          slots.push({ item, col, row });
+        } catch (err) {
+          console.warn("Thumb skip:", item.type, err);
+        } finally {
+          if (g) {
+            thumbScene.remove(g);
+            g.traverse(ch => { if (ch.geometry) ch.geometry.dispose(); });
+          }
+        }
+      }
+
+      renderer.setScissorTest(false);
+      renderer.readRenderTargetPixels(thumbRT, 0, 0, ATLAS_SZ, ATLAS_SZ, atlasPix);
+      renderer.setPixelRatio(prevPR);
+      renderer.shadowMap.enabled = prevShadow;
+      renderer.toneMapping = prevTM;
+      renderer.setRenderTarget(prevRT);
+      renderer.setClearColor(prevClearCol, prevClearAlpha);
+      renderer.setViewport(0, 0, window.innerWidth, window.innerHeight);
+
+      const d = atlasImgData.data;
+      for (let y = 0; y < ATLAS_SZ; y++) {
+        const srcRow = (ATLAS_SZ - 1 - y) * ATLAS_SZ * 4;
+        const dstRow = y * ATLAS_SZ * 4;
+        for (let x = 0; x < ATLAS_SZ; x++) {
+          const si = srcRow + x * 4, di = dstRow + x * 4;
+          d[di]     = GAMMA_LUT[atlasPix[si]];
+          d[di + 1] = GAMMA_LUT[atlasPix[si + 1]];
+          d[di + 2] = GAMMA_LUT[atlasPix[si + 2]];
+          d[di + 3] = 255;
+        }
+      }
+      atlasCtx.putImageData(atlasImgData, 0, 0);
+
+      for (const s of slots) {
+        tileCtx.clearRect(0, 0, TILE, TILE);
+        tileCtx.drawImage(atlasCv, s.col * TILE, (GRID_N - 1 - s.row) * TILE, TILE, TILE, 0, 0, TILE, TILE);
+        THUMBS_CACHE[s.item.type] = tileCv.toDataURL("image/png");
+      }
     }
 
     let currentCatalogFilter = "all";
@@ -3965,20 +4049,32 @@
     let thumbQueueTimer = null;
 
     function processThumbQueue() {
-      const pending = decoGridEl.querySelectorAll("img[data-pending='1']");
-      if (!pending.length) return;
-      let count = 0;
-      for (const img of pending) {
+      const pending = [...decoGridEl.querySelectorAll("img[data-pending='1']")];
+      if (!pending.length) {
+        if (thumbRT && Object.keys(THUMBS_CACHE).length >= DECO_CATALOG.length) {
+          thumbRT.dispose(); thumbRT = null;
+        }
+        return;
+      }
+      const batchImgs = pending.slice(0, GRID_N * GRID_N);
+      const batchItems = [];
+      for (const img of batchImgs) {
         const meta = CATALOG_MAP[img.dataset.type];
-        if (meta) {
-          const url = renderObjectPreviewDataUrl(meta);
-          if (url) img.src = url;
+        if (meta && !THUMBS_CACHE[meta.type]) batchItems.push(meta);
+      }
+      if (batchItems.length) renderThumbBatch(batchItems);
+      for (const img of batchImgs) {
+        const url = THUMBS_CACHE[img.dataset.type];
+        if (url) {
+          img.src = url;
+          img.style.display = "block";
         }
         img.removeAttribute("data-pending");
-        if (++count >= 4) break;
       }
       if (decoGridEl.querySelector("img[data-pending='1']")) {
         thumbQueueTimer = requestAnimationFrame(processThumbQueue);
+      } else if (thumbRT && Object.keys(THUMBS_CACHE).length >= DECO_CATALOG.length) {
+        thumbRT.dispose(); thumbRT = null;
       }
     }
 
@@ -3996,7 +4092,7 @@
         const cached = THUMBS_CACHE[item.type];
         btn.innerHTML = `
           <div class="ci-preview">
-            <img ${cached ? `src="${cached}"` : `data-pending="1" data-type="${item.type}"`} alt="${item.name}" />
+            <img ${cached ? `src="${cached}"` : `data-pending="1" data-type="${item.type}" style="display:none"`} alt="" />
             <span class="ci-dot-abs" style="background:${item.c1}"></span>
           </div>
           <div class="ci-top"><span>${item.name}</span></div>
@@ -4007,6 +4103,17 @@
       thumbQueueTimer = requestAnimationFrame(processThumbQueue);
     }
     renderCatalog("all", "");
+
+    // Trigger immediate thumbnail pass when opening the Objets tab
+    const decoTabBtn = document.querySelector('.tab-btn[data-tab="deco"]');
+    if (decoTabBtn) {
+      decoTabBtn.addEventListener("click", () => {
+        if (decoGridEl.querySelector("img[data-pending='1']")) {
+          if (thumbQueueTimer) cancelAnimationFrame(thumbQueueTimer);
+          thumbQueueTimer = requestAnimationFrame(processThumbQueue);
+        }
+      });
+    }
 
     document.getElementById("deco-search").oninput = (e) => renderCatalog(currentCatalogFilter, e.target.value);
 
