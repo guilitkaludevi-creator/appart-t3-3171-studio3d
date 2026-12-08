@@ -1,5 +1,12 @@
 ﻿# Studio Déco 3D — ajouts décoration
 
+## Mouvement et confort
+Un halo discret suit le pointeur sur l'en-tête du panneau sur ordinateur.
+Il est désactivé sur écran tactile et en mouvement réduit. Avec cette
+préférence, les transitions de l'interface et les déplacements animés de la
+caméra sont également supprimés. Les contrôles et la scène restent immobiles
+au survol pour préserver la précision de l'édition.
+
 Le fichier HTML fourni remplace `index.html` dans le dépôt Studio Déco 3D.
 
 ## Ajouts
