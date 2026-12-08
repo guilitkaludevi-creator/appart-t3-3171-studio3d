@@ -727,6 +727,14 @@
       .catalog-grid { max-height: 170px; }
     }
 
+    @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+      .desktop-header.motion-lit {
+        background: radial-gradient(circle 150px at var(--light-x, 50%) var(--light-y, 50%), rgba(14, 165, 233, .12), transparent);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: 0s !important; animation-duration: 0s !important; }
+    }
   </style>
   <script type="importmap">
   {
@@ -5457,7 +5465,8 @@
     function animate() {
       timer.update();
       if (camAnim) {
-        camAnim.t += Math.min(timer.getDelta(), 0.05) / camAnim.dur;
+        if (matchMedia("(prefers-reduced-motion: reduce)").matches) camAnim.t = 1;
+        else camAnim.t += Math.min(timer.getDelta(), 0.05) / camAnim.dur;
         const p = Math.min(1, camAnim.t);
         const e = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
         camera.position.lerpVectors(camAnim.fromPos, camAnim.toPos, e);
@@ -5475,6 +5484,26 @@
       camera.updateProjectionMatrix();
       renderer.setSize(window.innerWidth, window.innerHeight);
     });
+  </script>
+  <script>
+    (() => {
+      const header = document.querySelector(".desktop-header");
+      const enabled = matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)");
+      const reset = () => {
+        header.classList.remove("motion-lit");
+        header.style.removeProperty("--light-x");
+        header.style.removeProperty("--light-y");
+      };
+      header.addEventListener("pointermove", event => {
+        if (!enabled.matches || event.pointerType !== "mouse") return;
+        const rect = header.getBoundingClientRect();
+        header.style.setProperty("--light-x", `${(event.clientX - rect.left) / rect.width * 100}%`);
+        header.style.setProperty("--light-y", `${(event.clientY - rect.top) / rect.height * 100}%`);
+        header.classList.add("motion-lit");
+      });
+      header.addEventListener("pointerleave", reset);
+      enabled.addEventListener("change", reset);
+    })();
   </script>
 </body>
 </html>
