@@ -9,6 +9,9 @@
     :root {
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+      --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+      --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     html, body {
@@ -36,12 +39,13 @@
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       border: 1px solid rgba(15, 23, 42, 0.08);
-      border-radius: 14px;
+      border-radius: 16px;
       padding: 14px 15px;
-      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.12);
+      box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.06), 0 14px 36px -8px rgba(15, 23, 42, 0.14);
       z-index: 15;
-      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 340ms var(--ease-drawer);
     }
+    h1 { font-size: 15.5px; font-weight: 700; color: #0f172a; margin-bottom: 3px; text-wrap: balance; }
     .panel::-webkit-scrollbar { width: 6px; }
     .panel::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
 
@@ -115,8 +119,9 @@
       padding: 7px 4px;
       border-radius: 7px;
       cursor: pointer;
-      transition: all 0.14s ease;
+      transition: transform 160ms var(--ease-out), background-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
     }
+    .tab-btn:active { transform: scale(0.97); }
     .tab-btn.active {
       background: #ffffff;
       color: #0f172a;
@@ -124,9 +129,24 @@
     }
     .tab-btn.tab-vue { display: none; }
 
-    .tab-pane { display: none; }
-    .tab-pane.active { display: block; }
-    @media (min-width: 821px) { .global-controls-pane { display: block !important; } }
+    .tab-pane { display: none; opacity: 0; transform: translateY(4px); }
+    .tab-pane.active {
+      display: block;
+      opacity: 1;
+      transform: translateY(0);
+      transition: opacity 180ms var(--ease-out), transform 180ms var(--ease-out);
+    }
+    @starting-style {
+      .tab-pane.active { opacity: 0; transform: translateY(4px); }
+    }
+    #wall-scale-val, #wall-splith-val, #wall-bot-scale-val, #furn-scale-val,
+    #kelvin-val, #power-val, #height-val, #deco-rot-val, #deco-scale-val, #deco-y-val, #placed-count {
+      font-variant-numeric: tabular-nums;
+    }
+    button:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 2px solid #0284c7;
+      outline-offset: 2px;
+    }
 
     .card {
       background: #f8fafc;
@@ -171,9 +191,14 @@
       border: 1px solid rgba(15, 23, 42, 0.25);
       cursor: pointer;
       padding: 0;
-      transition: transform 0.12s ease;
+      transition: transform 160ms var(--ease-out);
     }
-    .swatch-btn:hover { transform: scale(1.12); }
+    .swatch-btn:active { transform: scale(0.93); }
+    @media (hover: hover) and (pointer: fine) {
+      .swatch-btn:hover { transform: scale(1.12); }
+      .mini-btn:hover, button.action-btn:hover, button.secondary:hover, .collab-btn:hover { background: #f1f5f9; }
+      button.primary:hover, .collab-btn.primary:hover { background: #0369a1; }
+    }
 
     .control-row { margin-top: 9px; }
     .control-row label { display: flex; justify-content: space-between; font-size: 11.5px; font-weight: 600; color: #334155; margin-bottom: 3px; }
@@ -212,9 +237,10 @@
       border-radius: 8px;
       cursor: pointer;
       color: #1e293b;
-      transition: all 0.14s ease;
+      transition: transform 160ms var(--ease-out), background-color 150ms ease, color 150ms ease, border-color 150ms ease;
       text-align: left;
     }
+    .room-pill:active { transform: scale(0.97); }
     .room-pill.active { background: #0f172a; color: #ffffff; border-color: #0f172a; }
     .room-dot { width: 11px; height: 11px; border-radius: 50%; border: 1px solid rgba(0,0,0,0.22); flex-shrink: 0; }
 
@@ -229,9 +255,15 @@
       padding: 7px 8px;
       border-radius: 8px;
       cursor: pointer;
-      transition: all 0.15s ease;
+      transition: transform 160ms var(--ease-out), background-color 150ms ease, color 150ms ease, border-color 150ms ease;
     }
-    button.action-btn:hover { background: #f1f5f9; }
+    .mini-btn:active, button.action-btn:active, button.secondary:active, button.primary:active,
+    .collab-btn:active, .mobile-chip:active, .cat-pill:active, .art-thumb:active {
+      transform: scale(0.97);
+    }
+    .mini-btn, button.secondary, button.primary, .collab-btn, .mobile-chip, .cat-pill, .art-thumb {
+      transition: transform 160ms var(--ease-out), background-color 150ms ease, border-color 150ms ease, filter 160ms ease, opacity 160ms ease;
+    }
     button.action-btn.active { background: #0f172a; color: #ffffff; border-color: #0f172a; }
     button.secondary {
       width: 100%;
@@ -245,7 +277,6 @@
       border-radius: 8px;
       cursor: pointer;
     }
-    button.secondary:hover { background: #f1f5f9; }
     button.primary {
       width: 100%;
       margin-top: 8px;
@@ -258,7 +289,6 @@
       border-radius: 8px;
       cursor: pointer;
     }
-    button.primary:hover { background: #0369a1; }
 
     .toggle-row {
       display: flex;
@@ -420,19 +450,28 @@
       position: absolute;
       bottom: 48px;
       right: 16px;
-      background: rgba(15, 23, 42, 0.90);
+      background: rgba(15, 23, 42, 0.92);
       color: #ffffff;
       font-size: 12px;
       font-weight: 600;
-      padding: 8px 13px;
-      border-radius: 10px;
+      padding: 9px 14px;
+      border-radius: 12px;
+      box-shadow: 0 0 0 1px rgba(255,255,255,0.08), 0 10px 26px rgba(15, 23, 42, 0.24);
       opacity: 0;
-      transform: translateY(6px);
-      transition: all 0.2s ease;
+      filter: blur(2px);
+      transform: translateY(10px) scale(0.96);
+      transition: transform 200ms var(--ease-out), opacity 180ms var(--ease-out), filter 180ms var(--ease-out);
       pointer-events: none;
       z-index: 25;
+      cursor: pointer;
     }
-    .toast.show { opacity: 1; transform: translateY(0); }
+    .toast.show {
+      opacity: 1;
+      filter: blur(0);
+      transform: translateY(0) scale(1);
+      transition: transform 380ms var(--ease-out), opacity 300ms var(--ease-out), filter 260ms var(--ease-out);
+      pointer-events: auto;
+    }
 
     /* =========================================================================
        LAPTOP / MEDIUM SCREEN (<= 1180px)
@@ -540,9 +579,12 @@
       cursor: pointer;
       white-space: nowrap;
       box-shadow: 0 3px 10px rgba(15, 23, 42, 0.09);
-      transition: all 0.14s ease;
+      transition: transform 160ms var(--ease-out), background-color 140ms ease, border-color 140ms ease, color 140ms ease;
     }
-    .qroom-pill:hover { background: #ffffff; transform: translateY(-1px); border-color: #0284c7; }
+    .qroom-pill:active { transform: scale(0.96); }
+    @media (hover: hover) and (pointer: fine) {
+      .qroom-pill:hover { background: #ffffff; transform: translateY(-1px); border-color: #0284c7; }
+    }
     .qroom-pill.active { background: #0f172a; color: #ffffff; border-color: #0f172a; }
 
     .tex-picker-grid {
@@ -565,14 +607,31 @@
       border-radius: 8px;
       background: #ffffff;
       cursor: pointer;
-      transition: all 0.12s ease;
+      transition: transform 160ms var(--ease-out), border-color 150ms ease, background-color 150ms ease;
     }
-    .tex-swatch-card:hover { border-color: #0284c7; }
+    .tex-swatch-card:active { transform: scale(0.96); }
+    @media (hover: hover) and (pointer: fine) {
+      .tex-swatch-card:hover { border-color: #0284c7; }
+    }
     .tex-swatch-card.active { border-color: #0284c7; background: #e0f2fe; box-shadow: 0 0 0 1px #0284c7; }
     .tex-swatch-card img { width: 100%; height: 32px; object-fit: cover; border-radius: 5px; display: block; border: 1px solid rgba(15,23,42,0.1); }
     .tex-swatch-card span { font-size: 9px; font-weight: 700; color: #334155; line-height: 1.1; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; width: 100%; }
 
     .bicolor-box { background: #f0f9ff; border-color: #bae6fd; }
+    .save-slot-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      padding: 4px 6px;
+      background: #ffffff;
+      border: 1px solid #bbf7d0;
+      border-radius: 7px;
+      font-size: 11px;
+    }
+    .save-slot-meta { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+    .save-slot-meta strong { color: #0f172a; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .save-slot-meta span { font-size: 9.5px; color: #64748b; }
 
     @media (max-width: 1180px) and (min-width: 821px) {
       .quick-rooms-bar { left: 330px; right: 290px; }
@@ -590,6 +649,17 @@
       }
       .quick-rooms-bar::-webkit-scrollbar { display: none; }
       .tex-picker-grid { grid-template-columns: repeat(3, 1fr); max-height: 160px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 120ms !important;
+      }
+      .toast, .panel, .tab-pane.active {
+        transform: none !important;
+        filter: none !important;
+      }
     }
 
     /* Decoration Catalog & Object Inspector */
@@ -613,7 +683,9 @@
       border-radius: 999px;
       cursor: pointer;
       white-space: nowrap;
+      transition: transform 160ms var(--ease-out), background-color 150ms ease, color 150ms ease, border-color 150ms ease;
     }
+    .cat-pill:active { transform: scale(0.96); }
     .cat-pill.active { background: #0f172a; color: #ffffff; border-color: #0f172a; }
 
     .catalog-grid {
@@ -636,9 +708,12 @@
       border-radius: 10px;
       cursor: pointer;
       text-align: left;
-      transition: all 0.12s ease;
+      transition: transform 160ms var(--ease-out), border-color 150ms ease, background-color 150ms ease;
     }
-    .catalog-item:hover { border-color: #0284c7; background: #f0f9ff; transform: translateY(-1px); }
+    .catalog-item:active { transform: scale(0.97); }
+    @media (hover: hover) and (pointer: fine) {
+      .catalog-item:hover { border-color: #0284c7; background: #f0f9ff; transform: translateY(-1px); }
+    }
     .ci-preview {
       position: relative;
       width: 100%;
@@ -708,7 +783,9 @@
       border-radius: 7px;
       font-size: 11px;
       cursor: pointer;
+      transition: transform 150ms var(--ease-out), border-color 150ms ease, background-color 150ms ease;
     }
+    .placed-row:active { transform: scale(0.985); }
     .placed-row.active { border-color: #0284c7; background: #e0f2fe; font-weight: 700; }
 
     .move-active-btn {
@@ -1060,6 +1137,26 @@
         </label>
 
         <button id="btn-export" class="primary">Télécharger le modèle 3D (.GLB)</button>
+      </div>
+
+      <!-- SAVE & RESTORE PROGRESS CARD -->
+      <div class="card" id="save-card" style="background:#f0fdf4; border-color:#bbf7d0;">
+        <div class="section-title">
+          <span>Sauvegarde de progression</span>
+          <span id="save-status-label" style="font-size:10px; color:#059669; text-transform:none;">Auto ✓</span>
+        </div>
+        <div class="collab-row" style="margin-top:0;">
+          <input id="save-name-input" class="collab-input" type="text" maxlength="32" placeholder="Nom (ex: Cuisine Marbre)..." />
+          <button id="btn-save-slot" class="collab-btn primary" type="button">Sauver</button>
+        </div>
+        <div id="save-slots-list" class="placed-list" style="max-height:95px; margin-top:6px;"></div>
+        <div class="btn-grid" style="margin-top:7px;">
+          <button id="btn-export-json" class="action-btn" type="button">Exporter (.json)</button>
+          <label class="action-btn" style="text-align:center; display:inline-flex; align-items:center; justify-content:center; cursor:pointer;">
+            Importer (.json)
+            <input id="btn-import-json" type="file" accept=".json,application/json" style="display:none;" />
+          </label>
+        </div>
       </div>
       </div>
       </div>
@@ -2521,10 +2618,24 @@
       { type: "pouf_knot",      cat: "assises",  name: "Pouf Boule / Nœud",       sub: "Coussin noué bouclé",      c1: "#6b7f5a", c2: "#4d5e40", wall: false },
       { type: "bed_bubble",     cat: "assises",  name: "Lit Bubble Double",       sub: "Tête & cadre bouclé",      c1: "#ece8df", c2: "#d4cfc4", wall: false },
 
-      // Meubles TV, Buffets, Tables & Îlot Cuisine Mobile
-      { type: "island_kitchen", cat: "meubles",  name: "Îlot de Cuisine Mobile",  sub: "Tiroirs + plan marbré",    c1: "#3d4a57", c2: "#f4f1ea", wall: false },
-      { type: "stool_bar",      cat: "meubles",  name: "Tabouret de Bar Design",  sub: "Pour îlot / comptoir",     c1: "#a3754f", c2: "#1f2937", wall: false },
-      { type: "dining_marble",  cat: "meubles",  name: "Table à Manger Marbre",   sub: "Plateau ovale + colonnes", c1: "#f4f1ea", c2: "#9c704d", wall: false },
+      // Meubles TV, Buffets, Tables, Armoires, Dressing PAX & Îlot Cuisine
+      { type: "island_kitchen",    cat: "meubles", name: "Îlot Central + Bar",       sub: "Bar surélevé + tiroirs",   c1: "#3d4a57", c2: "#f4f1ea", wall: false },
+      { type: "island_flat",       cat: "meubles", name: "Îlot Sans Bar (Plat)",     sub: "Plateau marbré continu",   c1: "#3d4a57", c2: "#f4f1ea", wall: false },
+      { type: "stool_bar",         cat: "meubles", name: "Tabouret Haut de Bar",     sub: "Assise haute 75 cm",       c1: "#a3754f", c2: "#1f2937", wall: false },
+      { type: "armoire_mosaik_3p", cat: "meubles", name: "Armoire 3 Portes Mosaik",  sub: "1,92 × 2,24 × 0,55 m",     c1: "#e8e3da", c2: "#8b6f47", wall: false },
+      { type: "pax_double_100",    cat: "meubles", name: "IKEA PAX 100cm Penderie",  sub: "1,00 × 2,36 × 0,58 m",     c1: "#f5f4f0", c2: "#b08968", wall: false },
+      { type: "pax_single_50",     cat: "meubles", name: "IKEA PAX 50cm Tiroirs",    sub: "0,50 × 2,36 × 0,58 m",     c1: "#f5f4f0", c2: "#cbd5e1", wall: false },
+      { type: "pax_corner",        cat: "meubles", name: "IKEA PAX Angle L",         sub: "1,10 × 2,36 × 1,10 m",     c1: "#f5f4f0", c2: "#a3754f", wall: false },
+      { type: "pax_sliding_200",   cat: "meubles", name: "IKEA PAX 200cm Couliss.",  sub: "2,00 × 2,36 × 0,62 m",     c1: "#f5f4f0", c2: "#94a3b8", wall: false },
+      { type: "pax_shallow_75",    cat: "meubles", name: "IKEA PAX 75cm Chaussures", sub: "0,75 × 2,36 × 0,38 m",     c1: "#f5f4f0", c2: "#8b5e3c", wall: false },
+      { type: "dressing_island",   cat: "meubles", name: "Îlot Dressing Tiroirs",    sub: "Plateau vitré bijoux",     c1: "#f5f4f0", c2: "#d4af37", wall: false },
+      { type: "home_bar_unit",     cat: "meubles", name: "Meuble Bar Cocktail",      sub: "Verres suspendus & bouteil.",c1:"#3b2f2f", c2: "#d4af37", wall: false },
+      { type: "wine_fridge",       cat: "meubles", name: "Cave à Vin Vitrée LED",    sub: "Clayette bois + vitre LED",c1: "#1c1e24", c2: "#c8a97e", wall: false },
+      { type: "dining_round_tulip",cat: "meubles", name: "Table Ronde Tulipe",       sub: "Style Saarinen marbre",    c1: "#f4f1ea", c2: "#e2e8f0", wall: false },
+      { type: "tv_easel",          cat: "meubles", name: "TV sur Chevalet Design",   sub: "Pieds bois Studio 55\"",   c1: "#7f5539", c2: "#111827", wall: false },
+      { type: "vanity_mirror_table",cat:"meubles", name: "Coiffeuse + Miroir LED",   sub: "Chambre · Plateau + tab.", c1: "#f3efe6", c2: "#d4af37", wall: false },
+      { type: "desk_architect",    cat: "meubles", name: "Bureau Architecte & Écran",sub: "Grand bureau + moniteur",  c1: "#8b5e3c", c2: "#1e293b", wall: false },
+      { type: "dining_marble",     cat: "meubles", name: "Table à Manger Marbre",    sub: "Plateau ovale + colonnes", c1: "#f4f1ea", c2: "#9c704d", wall: false },
       { type: "buffet_pill",    cat: "meubles",  name: "Buffet Pill 4 portes",    sub: "Laqué brillant & chrome",  c1: "#581c26", c2: "#cbd5e1", wall: false },
       { type: "buffet_drawers", cat: "meubles",  name: "Buffet Tiroirs Bois",     sub: "Coque blanche rétro",      c1: "#f3efe6", c2: "#9c6644", wall: false },
       { type: "tv_unit_fluted", cat: "meubles",  name: "Meuble TV Cannelé",       sub: "Tasseaux bois & marbre",   c1: "#7f5539", c2: "#f4f1ea", wall: false },
@@ -2669,7 +2780,43 @@
       { type: "wall_shelf_deco",  cat: "tableaux", name: "Étagère Murale + Déco",   sub: "Tablette + livres + vase", c1: "#9c6644", c2: "#f4f1ea", wall: true, defaultY: 1.35 },
       { type: "clock_dali",       cat: "tableaux", name: "Horloge Fondue (Chrome)", sub: "Cadran souple chiffré",    c1: "#d1d5db", c2: "#b91c1c", wall: true, defaultY: 1.45 },
       { type: "clock_tri",        cat: "tableaux", name: "Horloge Rétro Triangle",  sub: "Cadran design 1–12",       c1: "#b91c1c", c2: "#f8fafc", wall: true, defaultY: 1.45 },
-      { type: "clock_flip",       cat: "tableaux", name: "Horloge Flip Rétro",      sub: "Grands volets chiffres",   c1: "#1f2429", c2: "#f8fafc", wall: true, defaultY: 1.45 }
+      { type: "clock_flip",       cat: "tableaux", name: "Horloge Flip Rétro",      sub: "Grands volets chiffres",   c1: "#1f2429", c2: "#f8fafc", wall: true, defaultY: 1.45 },
+
+      // Extra Design, Balcon, Chambre, SDB, Tech & Plantes
+      { type: "balcony_lounge",   cat: "assises",  name: "Salon de Balcon Osier",   sub: "2 fauteuils + table basse",c1: "#b08968", c2: "#f5f3ee", wall: false },
+      { type: "balcony_bistro",   cat: "assises",  name: "Table & Chaises Bistrot", sub: "Ensemble balcon extérieur",c1: "#2d5a4c", c2: "#f4f1ea", wall: false },
+      { type: "beanbag_lounger",  cat: "assises",  name: "Pouf Poire Géant XL",     sub: "Fauteuil détente bouclé",  c1: "#d97757", c2: "#f3efe6", wall: false },
+      { type: "rocking_chair",    cat: "assises",  name: "Rocking Chair Bouclé",    sub: "Bascule bois & laine",     c1: "#f3efe6", c2: "#8b5e3c", wall: false },
+      { type: "chaise_longue_lc4",cat: "assises",  name: "Chaise Longue Icône",     sub: "Profil courbé cuir/chrome",c1: "#1f2429", c2: "#cbd5e1", wall: false },
+      { type: "bench_dining",     cat: "assises",  name: "Banc Salle à Manger",     sub: "Chêne massif 1,50 m",      c1: "#9c6644", c2: "#2b3038", wall: false },
+      { type: "bed_four_poster",  cat: "assises",  name: "Lit à Baldaquin Design",  sub: "Cadre métal fin + draps",  c1: "#1f2429", c2: "#f4f1ea", wall: false },
+      { type: "baby_crib",        cat: "assises",  name: "Lit Bébé Scandinave",     sub: "Barreaux bois + matelas",  c1: "#c8a97e", c2: "#f8fafc", wall: false },
+      { type: "planter_balcony",  cat: "plantes",  name: "Jardinière Balcon",       sub: "Bac extérieur fleuri",     c1: "#6b4f3a", c2: "#8b5cf6", wall: false },
+      { type: "plant_caladium",   cat: "plantes",  name: "Caladium Rose & Blanc",   sub: "Feuilles cœur colorées",   c1: "#f472b6", c2: "#f5f1e8", wall: false },
+      { type: "plant_string_pearls",cat:"plantes", name: "Chaîne de Perles",        sub: "Perles tombantes en pot",  c1: "#52b788", c2: "#d6ccc2", wall: false },
+      { type: "plant_bird_white", cat: "plantes",  name: "Strelitzia Nicolai XL",   sub: "Plante géante 2,10 m",     c1: "#2d6a4f", c2: "#eae5dc", wall: false },
+      { type: "chandelier_crystal",cat:"lampes",   name: "Lustre 3 Anneaux LED",    sub: "Couronnes dorées suspend.",c1: "#d4af37", c2: "#fffbeb", wall: false, defaultY: 1.75 },
+      { type: "lamp_bamboo_woven",cat: "lampes",   name: "Suspension Rotin Tressé", sub: "Cloche bohème naturelle",  c1: "#c89f68", c2: "#ffd599", wall: false, defaultY: 1.80 },
+      { type: "bedside_swing_lamp",cat:"lampes",   name: "Applique Liseuse Bras",   sub: "Bras articulé mural",      c1: "#1f2429", c2: "#d4af37", wall: true, defaultY: 1.25 },
+      { type: "mirror_led_round", cat: "miroirs",  name: "Miroir Rond LED Rétro",   sub: "Halo lumineux SDB/Entrée", c1: "#fff7e0", c2: "#eaf2f8", wall: true, defaultY: 1.05 },
+      { type: "mirror_trifold",   cat: "miroirs",  name: "Miroir Triptyque Art Déco",sub:"3 volets laiton fins",     c1: "#d4af37", c2: "#eaf2f8", wall: true, defaultY: 1.15 },
+      { type: "art_canvas_xl",    cat: "tableaux", name: "Toile Géante Sans Cadre", sub: "1,60 × 1,10 m galerie",    c1: "#f8fafc", c2: "#1e293b", wall: true, defaultY: 1.05, isArt: true },
+      { type: "art_neon_circle",  cat: "tableaux", name: "Anneau Néon Soleil LED",  sub: "Halo cercle lumineux",     c1: "#ff7b1c", c2: "#fffbeb", wall: true, defaultY: 1.25 },
+      { type: "fireplace_suspended",cat:"deco",    name: "Cheminée Suspendue Noire",sub: "Foyer design icône Focus", c1: "#1c1e24", c2: "#ff7b1c", wall: false },
+      { type: "speakers_hifi_pair",cat:"deco",     name: "Paire Enceintes Hi-Fi",   sub: "Colonnes acoustiques",     c1: "#6e472b", c2: "#1e293b", wall: false },
+      { type: "soundbar_sub",     cat: "deco",     name: "Barre de Son & Caisson",  sub: "Audio home cinéma",        c1: "#1e293b", c2: "#64748b", wall: false },
+      { type: "books_column_tower",cat:"deco",     name: "Colonne Livres Verticale",sub: "Bibliothèque invisible",   c1: "#1e293b", c2: "#d97757", wall: false },
+      { type: "champagne_bucket", cat: "deco",     name: "Seau Champagne & Bouteille",sub:"Chrome + goulot doré",    c1: "#cbd5e1", c2: "#d4af37", wall: false, defaultY: 1.13 },
+      { type: "espresso_bar_set", cat: "deco",     name: "Plateau Café & Tasses",   sub: "Théière + 2 tasses céram.",c1: "#f4f1ea", c2: "#9c6644", wall: false, defaultY: 0.92 },
+      { type: "knife_block",      cat: "deco",     name: "Bloc Couteaux Chêne",     sub: "5 lames acier + planche",  c1: "#9c6644", c2: "#cbd5e1", wall: false, defaultY: 0.92 },
+      { type: "bread_box",        cat: "deco",     name: "Boîte à Pain & Bocaux",   sub: "Comptoir cuisine design",  c1: "#eae5dc", c2: "#a3754f", wall: false, defaultY: 0.92 },
+      { type: "jewelry_stand",    cat: "deco",     name: "Porte-Bijoux & Coupelle", sub: "Arbre laiton + plateau",   c1: "#d4af37", c2: "#f4f1ea", wall: false, defaultY: 0.76 },
+      { type: "valet_stand",      cat: "deco",     name: "Valet de Nuit Bois",      sub: "Porte-veste chambre",      c1: "#7f5539", c2: "#1f2429", wall: false },
+      { type: "suitcase_vintage", cat: "deco",     name: "Duo Valises Rétro",       sub: "2 malles empilées cuir",   c1: "#8b4513", c2: "#d4af37", wall: false },
+      { type: "easel_painting",   cat: "deco",     name: "Chevalet d'Artiste & Toile",sub:"Bois + grande toile peinte",c1:"#9c6644", c2: "#f4f1ea", wall: false },
+      { type: "bathtub_freestanding",cat:"deco",   name: "Baignoire Îlot Ovale",    sub: "Céramique lisse spa",      c1: "#f8fafc", c2: "#d4af37", wall: false },
+      { type: "scale_smart",      cat: "deco",     name: "Miroir / Pèse-Personne",  sub: "Verre & bambou SDB",       c1: "#e2e8f0", c2: "#9c6644", wall: false },
+      { type: "laundry_basket_double",cat:"deco",  name: "Bac à Linge Double Tri",  sub: "2 compartiments lin/bois", c1: "#e5dfd3", c2: "#9c6644", wall: false }
     ];
 
     const CATALOG_MAP = Object.fromEntries(DECO_CATALOG.map(c => [c.type, c]));
@@ -3600,8 +3747,8 @@
         addCyl(0.10, 0.07, 0.025, 0.16, 0.012, 0.02, mat2, 24);
         addCyl(0.08, 0.05, 0.025, 0.16, 0.038, 0.02, mat1, 24);
 
-      } else if (type === "island_kitchen") {
-        // Full Movable & Rotatable Kitchen Island (1.60m x 1.08m with 35cm South overhang, 3 drawer columns North)
+      } else if (type === "island_kitchen" || type === "island_flat") {
+        // Movable & Rotatable Kitchen Island (1.60m x 1.08m with 35cm overhang, 3 drawer columns, + Raised Snack Bar)
         makeLacquer(mat2, 0.18);
         const stoneTex = buildProceduralTexture("marble_veined", c2, "#9ca3af", 1.2, false);
         const topMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, map: stoneTex.map, bumpMap: stoneTex.bumpMap, bumpScale: 0.008, roughness: 0.18, clearcoat: 0.85 });
@@ -3609,27 +3756,43 @@
         const socleMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.55 });
         addBox(1.52, 0.08, 0.62, 0, 0.04, -0.18, socleMat);
         addMesh(makeRoundedBox(1.60, 0.79, 0.70, 0.02), mat1, 0, 0.475, -0.18);
-        // 3 columns x 3 sculpted drawers facing -Z (0 deg = facing North cabinets)
         for (const dx of [-0.52, 0, 0.52]) {
           for (const [dy, dh] of [[0.22, 0.26], [0.51, 0.25], [0.76, 0.20]]) {
             addMesh(makeRoundedBox(0.49, dh, 0.022, 0.006), mat1, dx, dy, -0.535);
             addBox(0.22, 0.016, 0.018, dx, dy + dh * 0.34, -0.552, steelMat);
           }
         }
-        // Continuous marble overhang slab (1.68m x 1.08m)
         addMesh(makeRoundedBox(1.68, 0.052, 1.08, 0.015), topMat, 0, 0.896, 0);
+        if (type === "island_kitchen") {
+          // Raised Snack Bar Ledge along dining overhang (+Z side, h = 1.08..1.13 m)
+          for (const rx of [-0.62, 0, 0.62]) {
+            const p = addCyl(0.018, 0.022, 0.175, rx, 1.00, 0.28, steelMat, 14);
+            p.rotation.x = 0.22;
+          }
+          addMesh(makeRoundedBox(1.74, 0.048, 0.42, 0.016), topMat, 0, 1.105, 0.40);
+          // Warm under-bar LED strip
+          const barLed = new THREE.MeshStandardMaterial({ color: 0xfff3d6, emissive: 0xffd599, emissiveIntensity: 1.5 });
+          addBox(1.52, 0.008, 0.016, 0, 1.078, 0.24, barLed);
+          // Carafe & 2 cocktail glasses on the raised bar
+          const glassB = new THREE.MeshPhysicalMaterial({ color: 0xe0f2fe, roughness: 0.05, transparent: true, opacity: 0.62, clearcoat: 0.9 });
+          addCyl(0.036, 0.048, 0.22, -0.45, 1.24, 0.40, new THREE.MeshStandardMaterial({ color: "#14532d", roughness: 0.2 }), 16);
+          for (const gx of [-0.32, -0.22]) {
+            addCyl(0.028, 0.022, 0.09, gx, 1.175, 0.43, glassB, 14);
+          }
+        }
       } else if (type === "stool_bar") {
         makeVelvet(mat1, 0.02); mat2.metalness = 0.78; mat2.roughness = 0.28;
         for (const sx of [-0.15, 0.15]) for (const sz of [-0.14, 0.14]) {
-          addCyl(0.014, 0.011, 0.64, sx, 0.32, sz, mat2, 14);
+          addCyl(0.014, 0.011, 0.73, sx, 0.365, sz, mat2, 14);
         }
-        addBox(0.32, 0.018, 0.018, 0, 0.23, -0.14, mat2);
-        addMesh(makeRoundedBox(0.38, 0.06, 0.36, 0.028), mat1, 0, 0.66, 0);
+        addBox(0.32, 0.018, 0.018, 0, 0.27, -0.14, mat2);
+        addBox(0.32, 0.018, 0.018, 0, 0.27, 0.14, mat2);
+        addMesh(makeRoundedBox(0.38, 0.06, 0.36, 0.028), mat1, 0, 0.75, 0);
         const backSh = new THREE.Shape();
         backSh.absarc(0, 0, 0.19, 0, Math.PI, false);
         backSh.absarc(0, 0, 0.15, Math.PI, 0, true);
         const bg = new THREE.ExtrudeGeometry(backSh, { depth: 0.18, curveSegments: 24, bevelEnabled: true, bevelSize: 0.012, bevelThickness: 0.012, bevelSegments: 3 });
-        const bm = addMesh(bg, mat1, 0, 0.68, 0.02); bm.rotation.x = -Math.PI / 2;
+        const bm = addMesh(bg, mat1, 0, 0.77, 0.02); bm.rotation.x = -Math.PI / 2;
       } else if (type === "sofa_lshape") {
         makeVelvet(mat1, 0.015);
         addMesh(makeRoundedBox(2.65, 0.24, 0.96, 0.08), mat1, 0, 0.14, -0.35);
@@ -4256,6 +4419,278 @@
         addBox(0.18, 0.15, 0.012, -0.105, 0.11, 0.082, mat2);
         addBox(0.18, 0.15, 0.012, 0.105, 0.11, 0.082, mat2);
         addBox(0.40, 0.005, 0.015, 0, 0.11, 0.084, mat1);
+
+      } else if (type === "armoire_mosaik_3p") {
+        // EXACT Mosaik 3-door wardrobe: H=2.24 m, W=1.92 m, D=0.55 m
+        makeLacquer(mat1, 0.38); mat2.roughness = 0.48;
+        addBox(1.88, 0.07, 0.50, 0, 0.035, 0, darkMat); // Plinthe
+        addBox(1.92, 2.13, 0.51, 0, 1.135, -0.01, mat1); // Caisson principal (0.07..2.20)
+        addBox(1.92, 0.04, 0.55, 0, 2.22, 0.01, mat1); // Corniche supérieure exacte à 2.24 m
+        // 3 portes battantes (0.632 m chacune) avec reliefs mosaïque + grandes poignées verticales
+        for (const [di, dx] of [-0.638, 0, 0.638].map((x, i) => [i, x])) {
+          addBox(0.626, 2.11, 0.024, dx, 1.135, 0.258, mat1);
+          // Bande centrale décorative Mosaik (bois/accent c2) sur la porte centrale & rebords
+          addBox(di === 1 ? 0.44 : 0.12, 1.98, 0.008, dx, 1.135, 0.272, mat2);
+          const hx = di === 0 ? dx + 0.24 : (di === 1 ? dx - 0.24 : dx - 0.24);
+          addCyl(0.008, 0.008, 0.62, hx, 1.12, 0.285, darkMat, 12);
+        }
+      } else if (type === "pax_double_100" || type === "pax_single_50" || type === "pax_shallow_75") {
+        const pw = type === "pax_double_100" ? 1.00 : (type === "pax_shallow_75" ? 0.75 : 0.50);
+        const pd = type === "pax_shallow_75" ? 0.38 : 0.58;
+        const ph = 2.36;
+        // Sides, Top, Bottom, Back (IKEA PAX 2.36m modular carcass)
+        addBox(0.022, ph, pd, -pw/2 + 0.011, ph/2, 0, mat1);
+        addBox(0.022, ph, pd, pw/2 - 0.011, ph/2, 0, mat1);
+        addBox(pw, 0.022, pd, 0, ph - 0.011, 0, mat1);
+        addBox(pw, 0.07, pd - 0.02, 0, 0.035, -0.01, mat1);
+        addBox(pw, ph, 0.016, 0, ph/2, -pd/2 + 0.008, mat1);
+        if (type === "pax_double_100") {
+          for (const sy of [0.46, 1.92]) addBox(pw - 0.044, 0.02, pd - 0.03, 0, sy, 0, mat1);
+          for (const dy of [0.16, 0.34]) addBox(pw - 0.05, 0.15, pd - 0.04, 0, dy, 0.01, mat2);
+          const rod = addCyl(0.012, 0.012, pw - 0.05, 0, 1.84, 0.02, new THREE.MeshStandardMaterial({ color: 0xd1d5db, metalness: 0.85, roughness: 0.2 }), 12);
+          rod.rotation.z = Math.PI / 2;
+          const cols = [mat2, darkMat, new THREE.MeshStandardMaterial({ color: "#cbd5e1" }), mat2, darkMat];
+          for (let h = 0; h < 6; h++) {
+            addBox(0.038, 0.66, 0.38, -0.34 + h * 0.135, 1.48, 0.02, cols[h % cols.length]);
+          }
+        } else if (type === "pax_single_50") {
+          for (const sy of [0.94, 1.30, 1.66, 2.02]) addBox(pw - 0.044, 0.02, pd - 0.03, 0, sy, 0, mat1);
+          for (const dy of [0.16, 0.35, 0.54, 0.73]) addBox(pw - 0.05, 0.16, pd - 0.04, 0, dy, 0.01, mat2);
+          for (const py of [1.02, 1.38, 1.74]) addMesh(makeRoundedBox(0.32, 0.11, 0.34, 0.02), mat2, 0, py, 0.03);
+        } else {
+          for (const sy of [0.36, 0.68, 1.00, 1.32, 1.64, 1.96]) {
+            const sh = addBox(pw - 0.044, 0.02, pd - 0.04, 0, sy, 0, mat1);
+            if (sy < 1.2) sh.rotation.x = 0.22; // Shoe racks tilted
+          }
+          for (const bx of [-0.14, 0.14]) addBox(0.18, 0.09, 0.26, bx, 0.74, 0.04, mat2);
+        }
+      } else if (type === "pax_corner") {
+        const ph = 2.36;
+        addBox(1.10, ph, 0.58, 0, ph/2, -0.26, mat1);
+        addBox(0.58, ph, 0.52, -0.26, ph/2, 0.29, mat1);
+        for (const sy of [0.42, 0.84, 1.94]) {
+          addBox(1.04, 0.022, 0.52, 0, sy, -0.24, mat2);
+          addBox(0.52, 0.022, 0.48, -0.24, sy, 0.26, mat2);
+        }
+        const rod = addCyl(0.012, 0.012, 0.96, 0, 1.84, -0.22, new THREE.MeshStandardMaterial({ color: 0xd1d5db, metalness: 0.85, roughness: 0.2 }), 12);
+        rod.rotation.z = Math.PI / 2;
+        for (let h = 0; h < 5; h++) addBox(0.035, 0.64, 0.36, -0.28 + h * 0.14, 1.48, -0.22, darkMat);
+      } else if (type === "pax_sliding_200") {
+        const ph = 2.36;
+        addBox(2.00, ph, 0.56, 0, ph/2, -0.02, mat1);
+        // 2 wide sliding doors (1 full mirror panel + 1 textured/lacquer panel)
+        addBox(0.99, ph - 0.04, 0.024, -0.495, ph/2, 0.28, mat1);
+        addMesh(new THREE.PlaneGeometry(0.93, ph - 0.10), mirrorMat, -0.495, ph/2, 0.294);
+        addBox(0.99, ph - 0.04, 0.024, 0.495, ph/2, 0.305, mat1);
+        for (const ax of [-0.99, 0.0, 0.99]) addBox(0.024, ph - 0.03, 0.035, ax, ph/2, 0.295, mat2);
+      } else if (type === "dressing_island") {
+        addMesh(makeRoundedBox(0.84, 0.80, 0.54, 0.02), mat1, 0, 0.40, 0);
+        for (const dy of [0.16, 0.38, 0.60]) {
+          addMesh(makeRoundedBox(0.76, 0.18, 0.022, 0.008), mat1, 0, dy, 0.275);
+          addBox(0.22, 0.014, 0.016, 0, dy, 0.292, mat2);
+        }
+        const glassTop = new THREE.MeshPhysicalMaterial({ color: 0xe2e8f0, roughness: 0.06, transparent: true, opacity: 0.48, clearcoat: 0.9 });
+        addBox(0.86, 0.025, 0.56, 0, 0.825, 0, glassTop);
+        addBox(0.20, 0.03, 0.16, -0.18, 0.78, 0, mat2);
+        addSph(0.03, 0.16, 0.79, 0, 1, 0.7, 1, mat2);
+      } else if (type === "home_bar_unit") {
+        addBox(1.30, 1.04, 0.52, 0, 0.52, 0, mat1);
+        addBox(1.36, 0.045, 0.62, 0, 1.06, 0.04, mat2);
+        addBox(1.22, 0.022, 0.44, 0, 0.62, 0, mat2);
+        for (const bx of [-0.36, -0.22, -0.08, 0.18, 0.34]) addCyl(0.038, 0.038, 0.24, bx, 0.76, 0, darkMat, 14);
+      } else if (type === "wine_fridge") {
+        addMesh(makeRoundedBox(0.60, 0.88, 0.58, 0.02), mat1, 0, 0.44, 0);
+        addBox(0.54, 0.78, 0.015, 0, 0.45, 0.295, darkGlass);
+        for (let r = 0; r < 5; r++) {
+          const y = 0.18 + r * 0.14;
+          addBox(0.50, 0.016, 0.44, 0, y, 0.04, mat2);
+          for (const bx of [-0.14, 0, 0.14]) addCyl(0.034, 0.034, 0.26, bx, y + 0.042, 0.04, new THREE.MeshStandardMaterial({ color: "#14532d" }), 12).rotation.x = Math.PI/2;
+        }
+      } else if (type === "dining_round_tulip") {
+        makeLacquer(mat1, 0.14); makeLacquer(mat2, 0.22);
+        const ped = [new THREE.Vector2(0,0), new THREE.Vector2(0.32,0), new THREE.Vector2(0.28,0.03), new THREE.Vector2(0.08,0.34), new THREE.Vector2(0.18,0.72), new THREE.Vector2(0,0.72)];
+        addMesh(new THREE.LatheGeometry(ped, 36), mat2);
+        addCyl(0.58, 0.58, 0.036, 0, 0.74, 0, mat1, 48);
+      } else if (type === "tv_easel") {
+        for (const [lx, lz, rx, rz] of [[-0.36,-0.22,-0.16,0.18],[0.36,-0.22,-0.16,-0.18],[0,0.28,0.22,0]]) {
+          const l = addCyl(0.018, 0.014, 1.38, lx, 0.67, lz, mat1, 12);
+          l.rotation.x = rx; l.rotation.z = rz;
+        }
+        addBox(1.24, 0.70, 0.03, 0, 1.06, -0.02, mat2);
+        addBox(1.20, 0.66, 0.01, 0, 1.06, 0.0, darkGlass);
+      } else if (type === "vanity_mirror_table") {
+        addMesh(makeRoundedBox(1.04, 0.04, 0.44, 0.02), mat1, 0, 0.76, 0);
+        for (const sx of [-0.46, 0.46]) for (const sz of [-0.18, 0.18]) addCyl(0.015, 0.011, 0.75, sx, 0.375, sz, mat2, 12);
+        addMesh(new THREE.TorusGeometry(0.26, 0.014, 12, 48), glowMat, 0, 1.06, -0.16);
+        addMesh(new THREE.CircleGeometry(0.255, 48), mirrorMat, 0, 1.06, -0.158);
+        addCyl(0.18, 0.16, 0.44, 0, 0.22, 0.30, mat1, 28);
+      } else if (type === "desk_architect") {
+        addMesh(makeRoundedBox(1.48, 0.04, 0.72, 0.02), mat1, 0, 0.74, 0);
+        for (const sx of [-0.66, 0.66]) addBox(0.04, 0.74, 0.64, sx, 0.37, 0, mat2);
+        addBox(0.68, 0.36, 0.025, 0, 1.02, -0.22, mat2);
+        addBox(0.04, 0.16, 0.04, 0, 0.82, -0.22, mat2);
+        addBox(0.42, 0.015, 0.14, 0, 0.768, 0.04, darkMat);
+      } else if (type === "balcony_lounge") {
+        makeVelvet(mat2, 0.015);
+        for (const [cx, cz, ry] of [[-0.58, -0.10, 0.32], [0.58, -0.10, -0.32]]) {
+          const cg = new THREE.Group(); cg.position.set(cx, 0, cz); cg.rotation.y = ry;
+          cg.add(new THREE.Mesh(makeRoundedBox(0.66, 0.34, 0.64, 0.06), mat1));
+          cg.children[0].position.y = 0.24;
+          const seat = new THREE.Mesh(makeRoundedBox(0.58, 0.10, 0.56, 0.04), mat2); seat.position.y = 0.42; cg.add(seat);
+          const back = new THREE.Mesh(makeRoundedBox(0.58, 0.34, 0.10, 0.04), mat2); back.position.set(0, 0.60, -0.24); cg.add(back);
+          grp.add(cg);
+        }
+        addCyl(0.28, 0.28, 0.035, 0, 0.38, 0.24, mat1, 28);
+        addCyl(0.18, 0.22, 0.36, 0, 0.18, 0.24, mat1, 20);
+      } else if (type === "balcony_bistro") {
+        addCyl(0.32, 0.32, 0.025, 0, 0.72, 0, mat2, 32);
+        addCyl(0.02, 0.02, 0.70, 0, 0.35, 0, mat1, 14);
+        addCyl(0.18, 0.20, 0.02, 0, 0.01, 0, mat1, 24);
+        for (const [cx, ry] of [[-0.56, 1.57], [0.56, -1.57]]) {
+          addCyl(0.19, 0.19, 0.025, cx, 0.44, 0, mat1, 24);
+          addBox(0.025, 0.42, 0.36, cx + (cx < 0 ? -0.18 : 0.18), 0.65, 0, mat1);
+          for (const sz of [-0.14, 0.14]) addCyl(0.012, 0.01, 0.44, cx, 0.22, sz, mat1, 8);
+        }
+      } else if (type === "beanbag_lounger") {
+        makeVelvet(mat1, 0.02);
+        addSph(0.46, 0, 0.32, 0, 1.05, 0.72, 1.12, mat1);
+        addSph(0.24, 0, 0.64, -0.18, 1.0, 1.15, 0.85, mat1);
+      } else if (type === "rocking_chair") {
+        makeVelvet(mat1, 0.018);
+        for (const rx of [-0.28, 0.28]) addMesh(new THREE.TorusGeometry(0.55, 0.018, 10, 32, 1.4), mat2, rx, 0.54, 0).rotation.set(0, Math.PI/2, -0.7);
+        addMesh(makeRoundedBox(0.60, 0.12, 0.56, 0.05), mat1, 0, 0.42, 0);
+        addMesh(makeRoundedBox(0.58, 0.52, 0.12, 0.05), mat1, 0, 0.72, -0.24).rotation.x = -0.22;
+      } else if (type === "chaise_longue_lc4") {
+        mat2.metalness = 0.88; mat2.roughness = 0.16; makeVelvet(mat1, 0.01);
+        const arc = new THREE.CatmullRomCurve3([new THREE.Vector3(0,0.44,-0.78), new THREE.Vector3(0,0.22,-0.15), new THREE.Vector3(0,0.36,0.45), new THREE.Vector3(0,0.28,0.82)]);
+        addMesh(new THREE.TubeGeometry(arc, 28, 0.06, 12, false), mat1).scale.set(8.5, 1, 1);
+        addBox(0.52, 0.16, 0.48, 0, 0.16, 0, mat2);
+      } else if (type === "bench_dining") {
+        addMesh(makeRoundedBox(1.50, 0.055, 0.38, 0.02), mat1, 0, 0.45, 0);
+        for (const sx of [-0.60, 0.60]) addBox(0.04, 0.43, 0.34, sx, 0.215, 0, mat2);
+      } else if (type === "bed_four_poster") {
+        addMesh(makeRoundedBox(1.74, 0.28, 2.08, 0.03), mat2, 0, 0.32, 0);
+        for (const px of [-0.88, 0.88]) for (const pz of [-1.05, 1.05]) addCyl(0.022, 0.022, 2.15, px, 1.075, pz, mat1, 12);
+        for (const px of [-0.88, 0.88]) addBox(0.03, 0.03, 2.12, px, 2.15, 0, mat1);
+        for (const pz of [-1.05, 1.05]) addBox(1.78, 0.03, 0.03, 0, 2.15, pz, mat1);
+      } else if (type === "baby_crib") {
+        addMesh(makeRoundedBox(1.26, 0.04, 0.66, 0.02), mat1, 0, 0.26, 0);
+        addMesh(makeRoundedBox(1.20, 0.12, 0.60, 0.02), mat2, 0, 0.34, 0);
+        for (const px of [-0.62, 0.62]) for (const pz of [-0.32, 0.32]) addCyl(0.018, 0.015, 0.86, px, 0.43, pz, mat1, 10);
+        for (let i = -5; i <= 5; i++) for (const pz of [-0.32, 0.32]) addCyl(0.008, 0.008, 0.56, i*0.11, 0.56, pz, mat1, 8);
+      } else if (type === "planter_balcony") {
+        addMesh(makeRoundedBox(0.92, 0.32, 0.30, 0.02), mat1, 0, 0.16, 0);
+        for (let i = -3; i <= 3; i++) addSph(0.11, i*0.11, 0.36 + (i%2)*0.04, (i%2)*0.03, 1, 1.3, 1, mat2);
+      } else if (type === "plant_caladium" || type === "plant_bird_white") {
+        const isBig = type === "plant_bird_white";
+        const potTop = addSculptedPot(grp, mat2, isBig?0.26:0.15, isBig?0.20:0.11, isBig?0.44:0.24, 0, true);
+        const lTex = makeLeafTexture(isBig ? "paddle" : "alocasia", c1);
+        const lMat = new THREE.MeshPhysicalMaterial({ map: lTex, transparent: true, alphaTest: 0.25, side: THREE.DoubleSide, roughness: 0.42 });
+        const cnt = isBig ? 9 : 12;
+        for (let i = 0; i < cnt; i++) {
+          const a = (i / cnt) * Math.PI * 2, h = isBig ? 0.9 + (i%3)*0.32 : 0.26 + (i%2)*0.08;
+          const st = new THREE.CatmullRomCurve3([new THREE.Vector3(0,potTop,0), new THREE.Vector3(Math.cos(a)*(isBig?0.16:0.08), potTop+h, Math.sin(a)*(isBig?0.16:0.08))]);
+          addMesh(new THREE.TubeGeometry(st, 10, isBig?0.013:0.004, 8, false), new THREE.MeshStandardMaterial({ color: "#3d6b47" }));
+          const lf = addMesh(makeCurvedLeafGeometry(isBig?0.36:0.17, isBig?0.68:0.22, 0.12, 0.035), lMat, Math.cos(a)*(isBig?0.16:0.08), potTop+h, Math.sin(a)*(isBig?0.16:0.08));
+          lf.rotation.set(0.55, a, 0);
+        }
+      } else if (type === "plant_string_pearls") {
+        addSculptedPot(grp, mat2, 0.15, 0.11, 0.22, 0, true);
+        for (let i = 0; i < 8; i++) {
+          const a = (i / 8) * Math.PI * 2;
+          for (let j = 0; j < 7; j++) addSph(0.016, Math.cos(a)*(0.15+j*0.008), 0.22 - j*0.035, Math.sin(a)*(0.15+j*0.008), 1, 1, 1, mat1);
+        }
+      } else if (type === "chandelier_crystal") {
+        mat1.metalness = 0.88; mat1.roughness = 0.18;
+        addCyl(0.08, 0.08, 0.025, 0, 0.56, 0, mat1, 24);
+        for (const [r, y] of [[0.38, 0.22], [0.28, 0.10], [0.18, 0.0]]) {
+          addMesh(new THREE.TorusGeometry(r, 0.012, 12, 48), glowMat, 0, y, 0).rotation.x = Math.PI/2;
+          addCyl(0.003, 0.003, 0.56 - y, r, (0.56+y)/2, 0, mat1, 6);
+        }
+      } else if (type === "lamp_bamboo_woven") {
+        addCyl(0.005, 0.005, 0.45, 0, 0.36, 0, darkMat, 8);
+        const shade = new THREE.Mesh(new THREE.SphereGeometry(0.28, 24, 16, 0, Math.PI*2, 0, Math.PI*0.68), new THREE.MeshStandardMaterial({ color: c1, roughness: 0.78, wireframe: true }));
+        shade.position.y = 0.08; grp.add(shade);
+        addSph(0.075, 0, 0.10, 0, 1, 1, 1, glowMat);
+      } else if (type === "bedside_swing_lamp") {
+        addCyl(0.055, 0.055, 0.02, 0, 0.12, 0.01, mat1, 20).rotation.x = Math.PI/2;
+        addBox(0.014, 0.014, 0.26, 0, 0.12, 0.14, mat2);
+        addCyl(0.045, 0.085, 0.12, 0, 0.06, 0.26, mat1, 20);
+        addSph(0.035, 0, 0.01, 0.26, 1, 1, 1, glowMat);
+      } else if (type === "mirror_led_round") {
+        addMesh(new THREE.TorusGeometry(0.43, 0.016, 12, 56), glowMat, 0, 0.45, 0.012);
+        addMesh(new THREE.CircleGeometry(0.42, 56), mirrorMat, 0, 0.45, 0.022);
+      } else if (type === "mirror_trifold") {
+        for (const [dx, w, ry] of [[-0.44, 0.28, 0.35], [0, 0.56, 0], [0.44, 0.28, -0.35]]) {
+          const p = addBox(w, 0.72, 0.02, dx, 0.36, 0.02, mat1); p.rotation.y = ry;
+          const m = addMesh(new THREE.PlaneGeometry(w - 0.04, 0.68), mirrorMat, dx, 0.36, 0.032); m.rotation.y = ry;
+        }
+      } else if (type === "art_canvas_xl") {
+        const aTex = getArtTexture(artId, customImg);
+        addBox(1.56, 1.08, 0.032, 0, 0.54, 0.016, mat1);
+        addMesh(new THREE.PlaneGeometry(1.52, 1.04), new THREE.MeshStandardMaterial({ map: aTex, roughness: 0.45 }), 0, 0.54, 0.034);
+      } else if (type === "art_neon_circle") {
+        const neonM = new THREE.MeshStandardMaterial({ color: c1, emissive: c1, emissiveIntensity: 2.2 });
+        addMesh(new THREE.TorusGeometry(0.26, 0.014, 14, 48), neonM, 0, 0.28, 0.02);
+        addSph(0.11, 0, 0.28, 0.02, 1, 1, 0.4, glowMat);
+      } else if (type === "fireplace_suspended") {
+        addCyl(0.075, 0.075, 1.40, 0, 1.65, 0, mat1, 20);
+        addSph(0.40, 0, 0.85, 0, 1.15, 0.78, 1.05, mat1);
+        addSph(0.12, 0, 0.82, 0.16, 1.0, 1.4, 0.8, new THREE.MeshStandardMaterial({ color: c2, emissive: c2, emissiveIntensity: 2.2 }));
+      } else if (type === "speakers_hifi_pair") {
+        for (const sx of [-0.62, 0.62]) {
+          addMesh(makeRoundedBox(0.24, 0.94, 0.30, 0.02), mat1, sx, 0.47, 0);
+          for (const cy of [0.34, 0.56, 0.76]) addCyl(0.068, 0.068, 0.02, sx, cy, 0.155, mat2, 24).rotation.x = Math.PI/2;
+        }
+      } else if (type === "soundbar_sub") {
+        addMesh(makeRoundedBox(1.06, 0.075, 0.11, 0.02), mat1, 0, 0.04, 0);
+        addMesh(makeRoundedBox(0.24, 0.34, 0.30, 0.02), mat2, 0.70, 0.17, 0);
+      } else if (type === "books_column_tower") {
+        addBox(0.24, 0.02, 0.24, 0, 0.01, 0, mat1);
+        addBox(0.03, 1.42, 0.03, 0, 0.71, -0.08, mat1);
+        for (let i = 0; i < 8; i++) addBox(0.21, 0.035, 0.28, 0, 0.14 + i*0.16, 0.02, i%2===0 ? mat2 : new THREE.MeshStandardMaterial({ color: "#f5efe6" })).rotation.y = (i%3 - 1)*0.12;
+      } else if (type === "champagne_bucket") {
+        mat1.metalness = 0.88; mat1.roughness = 0.14;
+        addCyl(0.11, 0.08, 0.22, 0, 0.11, 0, mat1, 24);
+        addCyl(0.038, 0.042, 0.28, 0.02, 0.19, 0, new THREE.MeshStandardMaterial({ color: "#14532d" }), 16).rotation.z = -0.22;
+        addCyl(0.016, 0.016, 0.07, 0.045, 0.32, 0, mat2, 12).rotation.z = -0.22;
+      } else if (type === "espresso_bar_set") {
+        addMesh(makeRoundedBox(0.32, 0.018, 0.20, 0.02), mat2, 0, 0.009, 0);
+        addSph(0.065, -0.06, 0.07, 0, 1, 0.9, 1, mat1);
+        for (const cx of [0.05, 0.11]) addCyl(0.026, 0.020, 0.048, cx, 0.04, 0.02, mat1, 18);
+      } else if (type === "knife_block") {
+        addBox(0.12, 0.22, 0.14, 0, 0.11, 0, mat1).rotation.x = -0.25;
+        for (let k = -2; k <= 2; k++) addBox(0.006, 0.08, 0.025, k*0.02, 0.23, -0.03, mat2);
+      } else if (type === "bread_box") {
+        addMesh(makeRoundedBox(0.34, 0.16, 0.22, 0.04), mat1, -0.08, 0.08, 0);
+        addCyl(0.045, 0.045, 0.14, 0.18, 0.07, 0, mat2, 20);
+      } else if (type === "jewelry_stand") {
+        mat1.metalness = 0.88; mat1.roughness = 0.18;
+        addCyl(0.09, 0.09, 0.018, 0, 0.009, 0, mat2, 24);
+        addCyl(0.006, 0.008, 0.28, 0, 0.15, 0, mat1, 10);
+        addCyl(0.005, 0.005, 0.18, 0, 0.28, 0, mat1, 8).rotation.z = Math.PI/2;
+      } else if (type === "valet_stand") {
+        addCyl(0.18, 0.18, 0.025, 0, 0.012, 0, mat2, 28);
+        addCyl(0.018, 0.022, 1.12, 0, 0.56, 0, mat1, 14);
+        addBox(0.44, 0.028, 0.04, 0, 1.12, 0, mat1);
+      } else if (type === "suitcase_vintage") {
+        addMesh(makeRoundedBox(0.64, 0.20, 0.42, 0.03), mat1, 0, 0.10, 0);
+        addMesh(makeRoundedBox(0.50, 0.16, 0.34, 0.03), mat2, 0.02, 0.28, 0.01).rotation.y = 0.14;
+      } else if (type === "easel_painting") {
+        for (const [lx, lz, rz] of [[-0.24,0.14,-0.12],[0.24,0.14,0.12],[0,-0.34,0]]) addCyl(0.014, 0.012, 1.62, lx, 0.80, lz, mat1, 10).rotation.z = rz;
+        addBox(0.62, 0.78, 0.025, 0, 1.05, 0.10, mat2).rotation.x = -0.14;
+        addMesh(new THREE.PlaneGeometry(0.58, 0.74), new THREE.MeshStandardMaterial({ map: getArtTexture("terracotta", customImg) }), 0, 1.05, 0.115).rotation.x = -0.14;
+      } else if (type === "bathtub_freestanding") {
+        makeLacquer(mat1, 0.14);
+        const pts = [new THREE.Vector2(0,0), new THREE.Vector2(0.45,0), new THREE.Vector2(0.52,0.54), new THREE.Vector2(0.47,0.56), new THREE.Vector2(0.42,0.10), new THREE.Vector2(0,0.10)];
+        const b = addMesh(new THREE.LatheGeometry(pts, 40), mat1); b.scale.set(1.45, 1, 0.78);
+        addCyl(0.022, 0.022, 0.76, 0.72, 0.38, 0, mat2, 14);
+      } else if (type === "scale_smart") {
+        addMesh(makeRoundedBox(0.32, 0.024, 0.32, 0.03), mat1, 0, 0.012, 0);
+        addBox(0.14, 0.004, 0.04, 0, 0.026, -0.09, mat2);
+      } else if (type === "laundry_basket_double") {
+        addMesh(makeRoundedBox(0.66, 0.56, 0.36, 0.03), mat1, 0, 0.28, 0);
+        addBox(0.68, 0.025, 0.38, 0, 0.57, 0, mat2);
       }
 
       return grp;
@@ -4839,8 +5274,49 @@
     }
     if (isMobileView()) setSheetCollapsed(true);
 
-    sheetBar.onclick = () => {
-      if (!isMobileView()) return;
+    // Vaul-inspired Swipe-Down Bottom Sheet Gesture with Velocity Dismissal & Boundary Damping
+    let sheetDragY = 0, sheetStartY = 0, sheetStartT = 0, isDraggingSheet = false;
+    sheetBar.addEventListener("pointerdown", (e) => {
+      if (!isMobileView() || e.target.closest("button")) return;
+      isDraggingSheet = true;
+      sheetStartY = e.clientY;
+      sheetStartT = Date.now();
+      sheetDragY = 0;
+      studioPanel.style.transition = "none";
+      sheetBar.setPointerCapture?.(e.pointerId);
+    });
+    sheetBar.addEventListener("pointermove", (e) => {
+      if (!isDraggingSheet) return;
+      const rawDy = e.clientY - sheetStartY;
+      const collapsed = studioPanel.classList.contains("collapsed");
+      if (!collapsed) {
+        // Damped resistance pulling upward past open boundary; linear downward
+        sheetDragY = rawDy < 0 ? -Math.pow(-rawDy, 0.55) * 2.5 : rawDy;
+        studioPanel.style.transform = `translateY(${Math.round(sheetDragY)}px)`;
+      } else if (rawDy < 0) {
+        sheetDragY = rawDy * 0.4;
+        studioPanel.style.transform = `translateY(${Math.round(sheetDragY)}px)`;
+      }
+    });
+    const endSheetDrag = () => {
+      if (!isDraggingSheet) return;
+      isDraggingSheet = false;
+      studioPanel.style.transition = "";
+      studioPanel.style.transform = "";
+      const dt = Math.max(1, Date.now() - sheetStartT);
+      const velocity = Math.abs(sheetDragY) / dt;
+      const collapsed = studioPanel.classList.contains("collapsed");
+      if (!collapsed && (sheetDragY > 65 || (sheetDragY > 18 && velocity > 0.11))) {
+        setSheetCollapsed(true);
+      } else if (collapsed && (sheetDragY < -45 || (sheetDragY < -14 && velocity > 0.11))) {
+        setSheetCollapsed(false);
+      }
+    };
+    sheetBar.addEventListener("pointerup", endSheetDrag);
+    sheetBar.addEventListener("pointercancel", endSheetDrag);
+
+    sheetBar.onclick = (e) => {
+      if (!isMobileView() || Math.abs(sheetDragY) > 8) { sheetDragY = 0; return; }
       setSheetCollapsed(!studioPanel.classList.contains("collapsed"));
     };
 
@@ -4905,11 +5381,12 @@
     const urlParams = new URLSearchParams(window.location.search);
     let roomCode = (urlParams.get("room") || "").trim().replace(/[^a-zA-Z0-9_-]/g, "");
     if (!roomCode) {
-      roomCode = "T3-3171-" + Math.random().toString(36).slice(2, 6).toUpperCase();
+      roomCode = localStorage.getItem("studio3d_last_room") || ("T3-3171-" + Math.random().toString(36).slice(2, 6).toUpperCase());
       const newUrl = new URL(window.location.href);
       newUrl.searchParams.set("room", roomCode);
       window.history.replaceState({}, "", newUrl.toString());
     }
+    try { localStorage.setItem("studio3d_last_room", roomCode); } catch {}
 
     const pseudoInput = document.getElementById("pseudo-input");
     const roomInput = document.getElementById("room-input");
@@ -4922,12 +5399,33 @@
     pseudoInput.value = myPseudo;
     roomInput.value = roomCode;
 
+    let toastRemain = 2800, toastStartAt = 0;
+    function scheduleToastHide(delay) {
+      clearTimeout(toastEl._tid);
+      toastStartAt = Date.now();
+      toastRemain = delay;
+      toastEl._tid = setTimeout(() => toastEl.classList.remove("show"), delay);
+    }
     function showToast(msg) {
       toastEl.textContent = msg;
       toastEl.classList.add("show");
-      clearTimeout(toastEl._tid);
-      toastEl._tid = setTimeout(() => toastEl.classList.remove("show"), 2600);
+      scheduleToastHide(2800);
     }
+    toastEl.addEventListener("mouseenter", () => {
+      clearTimeout(toastEl._tid);
+      toastRemain = Math.max(400, toastRemain - (Date.now() - toastStartAt));
+    });
+    toastEl.addEventListener("mouseleave", () => {
+      if (toastEl.classList.contains("show")) scheduleToastHide(toastRemain);
+    });
+    toastEl.addEventListener("click", () => {
+      clearTimeout(toastEl._tid);
+      toastEl.classList.remove("show");
+    });
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) clearTimeout(toastEl._tid);
+      else if (toastEl.classList.contains("show")) scheduleToastHide(toastRemain);
+    });
 
     function addChatEntry(author, color, text, isSys = false) {
       const div = document.createElement("div");
@@ -4961,9 +5459,9 @@
       lights: Object.fromEntries(ROOMS_INIT.map(r => [r.id, { kelvin: r.kelvin, power: r.power }])),
       objects: {
         ilot_main:  { uid: "ilot_main",  type: "island_kitchen", x: -5.71, y: 0, z: 1.13, rotY: 0,   scale: 1.0, c1: "#3d4a57", c2: "#f4f1ea", artId: "bauhaus", customImg: null },
-        ilot_tab_1: { uid: "ilot_tab_1", type: "stool_bar",      x: -6.23, y: 0, z: 1.62, rotY: 180, scale: 1.0, c1: "#a3754f", c2: "#1f2937", artId: "bauhaus", customImg: null },
-        ilot_tab_2: { uid: "ilot_tab_2", type: "stool_bar",      x: -5.71, y: 0, z: 1.62, rotY: 180, scale: 1.0, c1: "#a3754f", c2: "#1f2937", artId: "bauhaus", customImg: null },
-        ilot_tab_3: { uid: "ilot_tab_3", type: "stool_bar",      x: -5.18, y: 0, z: 1.62, rotY: 180, scale: 1.0, c1: "#a3754f", c2: "#1f2937", artId: "bauhaus", customImg: null }
+        ilot_tab_1: { uid: "ilot_tab_1", type: "stool_bar",      x: -6.23, y: 0, z: 1.70, rotY: 180, scale: 1.0, c1: "#a3754f", c2: "#1f2937", artId: "bauhaus", customImg: null },
+        ilot_tab_2: { uid: "ilot_tab_2", type: "stool_bar",      x: -5.71, y: 0, z: 1.70, rotY: 180, scale: 1.0, c1: "#a3754f", c2: "#1f2937", artId: "bauhaus", customImg: null },
+        ilot_tab_3: { uid: "ilot_tab_3", type: "stool_bar",      x: -5.18, y: 0, z: 1.70, rotY: 180, scale: 1.0, c1: "#a3754f", c2: "#1f2937", artId: "bauhaus", customImg: null }
       },
       globals: { night: false, furnVis: true, induction: true }
     };
@@ -5002,8 +5500,124 @@
     }
 
     function saveLocalCache() {
-      try { localStorage.setItem("studio3d_state_" + roomCode, JSON.stringify(getFullState())); } catch {}
+      try {
+        localStorage.setItem("studio3d_state_" + roomCode, JSON.stringify(getFullState()));
+        const lbl = document.getElementById("save-status-label");
+        if (lbl) {
+          const d = new Date();
+          lbl.textContent = `Sauvegardé · ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+        }
+      } catch {}
     }
+
+    // =========================================================================
+    // NAMED SAVE SLOTS (LOCALSTORAGE) + JSON FILE EXPORT / IMPORT
+    // =========================================================================
+    const SLOTS_KEY = "studio3d_slots_v1";
+    function loadSaveSlots() {
+      try { return JSON.parse(localStorage.getItem(SLOTS_KEY) || "[]"); } catch { return []; }
+    }
+    function writeSaveSlots(slots) {
+      try { localStorage.setItem(SLOTS_KEY, JSON.stringify(slots)); } catch (e) { showToast("Stockage local plein (exportez en .json)"); }
+    }
+    function applyRestoredState(snap, label = "sauvegarde chargée") {
+      if (!snap || typeof snap !== "object") return;
+      const ts = Date.now();
+      const cloned = JSON.parse(JSON.stringify(snap));
+      cloned.reset = true;
+      for (const sec of ["walls", "furn", "lights", "objects"]) {
+        if (cloned[sec]) {
+          for (const k of Object.keys(cloned[sec])) cloned[sec][k].ts = ts;
+        }
+      }
+      if (cloned.globals) cloned.globals.ts = ts;
+      applyIncomingState(cloned, true);
+      if (mqttClient && mqttClient.connected) {
+        mqttClient.publish(`${topicBase()}/state`, JSON.stringify(cloned), { retain: true, qos: 1 });
+        mqttClient.publish(`${topicBase()}/chat`, JSON.stringify({ sender: CLIENT_ID, author: myPseudo, color: MY_COLOR, text: `a chargé : ${label}` }), { qos: 0 });
+      }
+      showToast(`Progression restaurée (${label}) !`);
+    }
+    function renderSaveSlots() {
+      const listEl = document.getElementById("save-slots-list");
+      if (!listEl) return;
+      const slots = loadSaveSlots();
+      listEl.innerHTML = "";
+      if (!slots.length) {
+        listEl.innerHTML = '<div style="font-size:10.5px; color:#64748b; text-align:center; padding:4px;">Aucune sauvegarde nommée</div>';
+        return;
+      }
+      for (const sl of slots) {
+        const row = document.createElement("div");
+        row.className = "save-slot-row";
+        row.innerHTML = `
+          <div class="save-slot-meta">
+            <strong>${sl.name}</strong>
+            <span>${sl.date || ""} · ${Object.keys(sl.state?.objects || {}).length} obj.</span>
+          </div>
+          <button type="button" class="mini-btn slot-load">Charger</button>
+          <button type="button" class="mini-btn slot-del" style="color:#be123c;">✕</button>`;
+        row.querySelector(".slot-load").onclick = () => applyRestoredState(sl.state, sl.name);
+        row.querySelector(".slot-del").onclick = () => {
+          writeSaveSlots(loadSaveSlots().filter(x => x.id !== sl.id));
+          renderSaveSlots();
+        };
+        listEl.appendChild(row);
+      }
+    }
+    renderSaveSlots();
+
+    document.getElementById("btn-save-slot").onclick = (e) => {
+      const inp = document.getElementById("save-name-input");
+      const d = new Date();
+      const stamp = `${String(d.getDate()).padStart(2,"0")}/${String(d.getMonth()+1).padStart(2,"0")} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`;
+      const name = (inp.value || "").trim() || `Version ${stamp}`;
+      const slots = loadSaveSlots();
+      slots.unshift({ id: "s_" + Date.now(), name, date: stamp, state: getFullState() });
+      writeSaveSlots(slots.slice(0, 12));
+      inp.value = "";
+      renderSaveSlots();
+      saveLocalCache();
+      const btn = e?.currentTarget;
+      if (btn) {
+        const orig = btn.textContent;
+        btn.style.filter = "blur(1.5px)";
+        setTimeout(() => { btn.textContent = "Enregistré ✓"; btn.style.filter = "blur(0)"; }, 90);
+        clearTimeout(btn._rst);
+        btn._rst = setTimeout(() => { btn.textContent = orig; }, 1600);
+      }
+      showToast(`Sauvegardé : « ${name} »`);
+    };
+
+    document.getElementById("btn-export-json").onclick = () => {
+      const data = { version: 2, app: "Studio Deco 3D T3-3171", room: roomCode, savedAt: new Date().toISOString(), state: getFullState() };
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `t3-3171-progression-${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Fichier de sauvegarde téléchargé !");
+    };
+
+    document.getElementById("btn-import-json").onchange = (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          const snap = parsed.state || parsed;
+          if (!snap.walls && !snap.objects) throw new Error("Format invalide");
+          applyRestoredState(snap, file.name);
+        } catch (err) {
+          showToast("Fichier JSON invalide.");
+        }
+        e.target.value = "";
+      };
+      reader.readAsText(file);
+    };
 
     function applyIncomingState(st, force = false) {
       if (!st) return;
@@ -5267,11 +5881,22 @@
       renderPeers();
     };
 
-    async function copyInviteLink() {
+    async function copyInviteLink(e) {
       const shareUrl = new URL(window.location.href);
       shareUrl.searchParams.set("room", roomCode);
       try {
         await navigator.clipboard.writeText(shareUrl.toString());
+        const btn = e?.currentTarget;
+        if (btn) {
+          const orig = btn.textContent;
+          btn.style.filter = "blur(1.5px)";
+          setTimeout(() => {
+            btn.textContent = "Copié ✓";
+            btn.style.filter = "blur(0)";
+          }, 90);
+          clearTimeout(btn._rst);
+          btn._rst = setTimeout(() => { btn.textContent = orig; }, 1600);
+        }
         showToast("Lien d'invitation copié !");
       } catch {
         prompt("Copiez ce lien :", shareUrl.toString());
@@ -5285,6 +5910,7 @@
       if (!next || next === roomCode) return;
       publishPresence(false);
       roomCode = next;
+      try { localStorage.setItem("studio3d_last_room", roomCode); } catch {}
       const newUrl = new URL(window.location.href);
       newUrl.searchParams.set("room", roomCode);
       window.history.replaceState({}, "", newUrl.toString());
